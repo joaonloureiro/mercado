@@ -1,0 +1,9 @@
+{
+  "name": "Mercado — Lista Compartilhada",
+  "short_name": "Mercado",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "pt-BR"
+}

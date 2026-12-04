@@ -1,0 +1,284 @@
+import express from "express";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import {
+  getListState,
+  addItems,
+  updateItem,
+  deleteItem,
+  finishTrip,
+  getRecentTrips,
+} from "./db.js";
+import { parseShoppingItems } from "./alexaParser.js";
+import { verifyAlexaRequest } from "./alexaSecurity.js";
+import {
+  buildLoginUrl,
+  handleCallback,
+  createSessionCookie,
+  setSessionCookie,
+  clearSessionCookie,
+  setOidcStateCookie,
+  readOidcStateCookie,
+  clearOidcStateCookie,
+  readSessionFromRequest,
+  requireAuth,
+} from "./auth.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const app = express();
+const PORT = Number(process.env.PORT || 3000);
+
+app.set("trust proxy", true);
+app.use(express.json({
+  limit: "256kb",
+  verify: (req, _res, buffer) => {
+    if (req.path === "/api/alexa") req.rawBody = buffer.toString("utf8");
+  },
+}));
+
+// Live SSE subscribers
+const clients = new Set();
+
+function broadcast(activity) {
+  const state = getListState(1);
+  const payload = JSON.stringify({
+    state,
+    activity: activity ? { ...activity, at: new Date().toISOString() } : null,
+  });
+  for (const res of clients) {
+    res.write(`event: update\ndata: ${payload}\n\n`);
+  }
+}
+
+// Health check (unauthenticated)
+app.get("/health", (_req, res) => {
+  res.json({ status: "ok" });
+});
+
+// OIDC routes
+app.get("/auth/login", async (_req, res) => {
+  try {
+    if (process.env.LOCAL_DEV_USER) return res.redirect("/");
+    const { url, state, nonce } = await buildLoginUrl();
+    setOidcStateCookie(res, state, nonce);
+    res.redirect(url);
+  } catch (err) {
+    console.error("OIDC login error:", err);
+    res.status(500).send("Erro ao iniciar login no Authentik.");
+  }
+});
+
+app.get("/auth/callback", async (req, res) => {
+  try {
+    const { code, state } = req.query;
+    if (!code || !state) return res.status(400).send("Parâmetros inválidos.");
+    const stateValue = String(state);
+    const nonce = readOidcStateCookie(req, stateValue);
+    const user = await handleCallback(String(code), stateValue, nonce);
+    clearOidcStateCookie(res, stateValue);
+    const token = createSessionCookie(user);
+    setSessionCookie(res, token);
+    res.redirect("/");
+  } catch (err) {
+    clearOidcStateCookie(res, String(req.query.state || ""));
+    console.error("OIDC callback error:", err);
+    res.status(401).send("Falha na autenticação. Tente novamente.");
+  }
+});
+
+app.post("/auth/logout", (_req, res) => {
+  clearSessionCookie(res);
+  res.json({ ok: true });
+});
+
+app.get("/api/me", (req, res) => {
+  const user = readSessionFromRequest(req);
+  if (!user) return res.status(401).json({ authenticated: false });
+  res.json({ authenticated: true, user });
+});
+
+// SSE live feed
+app.get("/api/events", requireAuth, (req, res) => {
+  res.writeHead(200, {
+    "Content-Type": "text/event-stream",
+    "Cache-Control": "no-cache, no-transform",
+    Connection: "keep-alive",
+    "X-Accel-Buffering": "no",
+  });
+
+  const initial = JSON.stringify({ state: getListState(1), activity: null });
+  res.write(`event: update\ndata: ${initial}\n\n`);
+
+  clients.add(res);
+  const heartbeat = setInterval(() => res.write(": ping\n\n"), 25000);
+
+  req.on("close", () => {
+    clearInterval(heartbeat);
+    clients.delete(res);
+  });
+});
+
+// REST API
+app.get("/api/state", requireAuth, (_req, res) => {
+  res.json(getListState(1));
+});
+
+app.post("/api/items", requireAuth, (req, res) => {
+  const { text, items } = req.body || {};
+  let parsed = [];
+  if (Array.isArray(items) && items.length > 0) {
+    parsed = items;
+  } else if (typeof text === "string" && text.trim()) {
+    parsed = parseShoppingItems(text);
+  }
+  if (parsed.length === 0) {
+    return res.status(400).json({ error: "Nenhum item válido informado." });
+  }
+  const added = addItems(1, parsed, req.user.name);
+  const names = added.map((i) => i.name).join(", ");
+  broadcast({
+    actor: req.user.name,
+    type: "add",
+    message: `${req.user.name} adicionou: ${names}`,
+  });
+  res.status(201).json({ added, state: getListState(1) });
+});
+
+app.patch("/api/items/:id", requireAuth, (req, res) => {
+  const id = Number(req.params.id);
+  const updated = updateItem(id, req.body || {}, req.user.name);
+  if (!updated) return res.status(404).json({ error: "Item não encontrado." });
+
+  let message = `${req.user.name} atualizou ${updated.name}`;
+  if (req.body.checked === true) {
+    const priceStr =
+      typeof updated.unit_price === "number"
+        ? ` — R$ ${(updated.unit_price * updated.quantity).toFixed(2).replace(".", ",")}`
+        : "";
+    message = `${req.user.name} pegou ${updated.name}${priceStr}`;
+  } else if (req.body.checked === false) {
+    message = `${req.user.name} devolveu ${updated.name} para pendentes`;
+  }
+
+  broadcast({ actor: req.user.name, type: "update", message });
+  res.json({ item: updated, state: getListState(1) });
+});
+
+app.delete("/api/items/:id", requireAuth, (req, res) => {
+  const id = Number(req.params.id);
+  const removed = deleteItem(id);
+  if (!removed) return res.status(404).json({ error: "Item não encontrado." });
+  broadcast({
+    actor: req.user.name,
+    type: "delete",
+    message: `${req.user.name} removeu ${removed.name}`,
+  });
+  res.json({ ok: true, state: getListState(1) });
+});
+
+app.post("/api/trips/finish", requireAuth, (req, res) => {
+  const trip = finishTrip(1, req.user.name);
+  if (!trip) return res.status(400).json({ error: "Nenhum item no carrinho para finalizar." });
+  broadcast({
+    actor: req.user.name,
+    type: "finish",
+    message: `${req.user.name} finalizou a compra (R$ ${trip.total.toFixed(2).replace(".", ",")})`,
+  });
+  res.json({ trip, state: getListState(1) });
+});
+
+app.get("/api/trips", requireAuth, (_req, res) => {
+  res.json({ trips: getRecentTrips(1) });
+});
+
+// Alexa Custom Skill endpoint (supports multi-item PT-BR utterances)
+function alexaResponse(speech, shouldEndSession = true) {
+  return {
+    version: "1.0",
+    response: {
+      outputSpeech: { type: "PlainText", text: speech },
+      shouldEndSession,
+    },
+  };
+}
+
+app.post("/api/alexa", async (req, res) => {
+  let envelope;
+  try {
+    envelope = await verifyAlexaRequest(req.rawBody, req.headers);
+  } catch {
+    console.warn("Rejected Alexa request: signature, timestamp, or Skill ID validation failed");
+    return res.status(process.env.ALEXA_SKILL_ID ? 400 : 503).json({
+      error: process.env.ALEXA_SKILL_ID ? "Invalid Alexa request" : "Alexa endpoint is not configured",
+    });
+  }
+
+  const request = envelope.request;
+
+  if (request.type === "LaunchRequest") {
+    return res.json(
+      alexaResponse("Lista de mercado aberta. Pode dizer os itens que deseja adicionar.", false)
+    );
+  }
+
+  if (request.type === "IntentRequest") {
+    const intent = request.intent?.name;
+
+    if (intent === "AddItemsIntent") {
+      const raw = request.intent?.slots?.items?.value || "";
+      const parsed = parseShoppingItems(raw);
+      if (parsed.length === 0) {
+        return res.json(
+          alexaResponse("Não entendi os itens. Pode repetir, por exemplo: adicionar arroz, feijão e café?", false)
+        );
+      }
+      const added = addItems(1, parsed, "Alexa");
+      const names = added.map((i) => i.name);
+      const formatted =
+        names.length === 1
+          ? names[0]
+          : `${names.slice(0, -1).join(", ")} e ${names[names.length - 1]}`;
+      broadcast({
+        actor: "Alexa",
+        type: "add",
+        message: `Alexa adicionou: ${formatted}`,
+      });
+      const speech =
+        names.length === 1
+          ? `Adicionei ${formatted} na lista de mercado.`
+          : `Adicionei ${names.length} itens na lista: ${formatted}.`;
+      return res.json(alexaResponse(speech, true));
+    }
+
+    if (intent === "ListItemsIntent") {
+      const { items } = getListState(1);
+      const pending = items.filter((i) => !i.checked).map((i) => i.name);
+      if (pending.length === 0) {
+        return res.json(alexaResponse("Sua lista de mercado está vazia.", true));
+      }
+      const preview = pending.slice(0, 8).join(", ");
+      const extra = pending.length > 8 ? ` e mais ${pending.length - 8} itens` : "";
+      return res.json(alexaResponse(`Você tem ${pending.length} itens na lista: ${preview}${extra}.`, true));
+    }
+
+    if (intent === "AMAZON.HelpIntent") {
+      return res.json(
+        alexaResponse("Você pode dizer: adicionar arroz, feijão e café, ou perguntar o que tem na lista.", false)
+      );
+    }
+
+    if (intent === "AMAZON.StopIntent" || intent === "AMAZON.CancelIntent") {
+      return res.json(alexaResponse("Até logo!", true));
+    }
+  }
+
+  return res.json(alexaResponse("Ok.", true));
+});
+
+// Serve static PWA
+app.use(express.static(path.join(__dirname, "..", "public")));
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Mercado running on :${PORT}`);
+});

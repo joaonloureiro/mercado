@@ -1,0 +1,51 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "meu mercado",
+      "intents": [
+        {
+          "name": "AddItemsIntent",
+          "slots": [
+            {
+              "name": "items",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "adicionar {items} na minha lista",
+            "adicionar {items}",
+            "adiciona {items}",
+            "colocar {items}",
+            "coloca {items}",
+            "botar {items}",
+            "bota {items}",
+            "comprar {items}",
+            "anotar {items}",
+            "inclui {items}",
+            "põe {items} na lista",
+            "coloca na lista {items}",
+            "adicionar {items} na lista",
+            "coloca {items} na lista"
+          ]
+        },
+        {
+          "name": "ListItemsIntent",
+          "slots": [],
+          "samples": [
+            "o que tem na lista",
+            "o que falta comprar",
+            "me fala os itens da lista",
+            "quais são as compras",
+            "ler a lista",
+            "quais itens faltam",
+            "listar compras"
+          ]
+        },
+        { "name": "AMAZON.CancelIntent", "samples": [] },
+        { "name": "AMAZON.HelpIntent", "samples": [] },
+        { "name": "AMAZON.StopIntent", "samples": [] },
+        { "name": "AMAZON.FallbackIntent", "samples": [] }
+      ]
+    }
+  }
+}
