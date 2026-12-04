@@ -41,7 +41,7 @@ jobs:
       - id: metadata
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/joaoloureiro/mercado
+          images: ghcr.io/joaonloureiro/mercado
           tags: |
             type=sha,prefix=sha-
             type=semver,pattern={{version}}
