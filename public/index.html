@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#090d16" />
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <link rel="apple-touch-icon" href="/logo.svg" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <title>Mercado — Lista ao Vivo</title>
   <style>
@@ -72,6 +74,99 @@
       font-weight: 800;
       font-size: 1.05rem;
       letter-spacing: -0.02em;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: block;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+      flex-shrink: 0;
+    }
+
+    .login-logo-img {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 16px;
+      border-radius: 18px;
+      display: block;
+      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.25);
+    }
+
+    .section-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bulk-bar {
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bulk-count {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .bulk-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .item-card.selected {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .item-card.postponed {
+      opacity: 0.85;
+      border-style: dashed;
+    }
+
+    .item-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .act-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .act-btn:hover {
+      color: var(--warning);
+      background: var(--warning-soft);
+    }
+
+    .history-footer {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 6px;
+      margin-bottom: 6px;
     }
 
     .brand-icon {
@@ -682,9 +777,7 @@
 <body>
   <div id="loginView" class="login-screen" style="display:none;">
     <div class="login-card">
-      <div class="login-logo">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
-      </div>
+      <img src="/logo.svg" alt="Mercado" class="login-logo-img" />
       <h1>Mercado</h1>
       <p>Lista de compras compartilhada da casa, com total do carrinho ao vivo, orçamento e pedidos por voz na Alexa.</p>
       <a href="/auth/login" class="btn" style="text-decoration:none; width:100%;">Entrar com Authentik</a>
@@ -695,9 +788,7 @@
     <header>
       <div class="header-inner">
         <div class="brand">
-          <div class="brand-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
-          </div>
+          <img src="/logo.svg" alt="Mercado" class="brand-logo" />
           <span>Mercado</span>
         </div>
         <div class="header-right">
@@ -755,18 +846,46 @@
 
       <div class="section-title">
         <span>Faltando</span>
+        <div class="section-actions">
+          <button id="selectModeBtn" class="ghost-btn" type="button">Selecionar</button>
+          <button id="resetListBtn" class="ghost-btn" type="button">Reiniciar lista</button>
+        </div>
+      </div>
+      <div id="bulkBar" class="bulk-bar" style="display:none;">
+        <span id="bulkCount" class="bulk-count">0 selecionado(s)</span>
+        <div class="bulk-actions">
+          <button id="bulkSelectAllBtn" class="btn btn-secondary btn-sm" type="button">Todos</button>
+          <button id="bulkPostponeBtn" class="btn btn-secondary btn-sm" type="button">Próxima compra</button>
+          <button id="bulkDeleteBtn" class="btn btn-danger btn-sm" type="button">Apagar</button>
+          <button id="bulkCancelBtn" class="ghost-btn" type="button">Cancelar</button>
+        </div>
       </div>
       <div id="pendingList"></div>
 
       <div class="section-title">
         <span>No carrinho</span>
-        <button id="finishBtn" class="btn btn-sm" style="display:none;">Finalizar compra</button>
+        <div class="section-actions">
+          <button id="clearCartBtn" class="btn btn-secondary btn-sm" type="button" style="display:none;">Limpar carrinho</button>
+          <button id="finishBtn" class="btn btn-sm" type="button" style="display:none;">Finalizar compra</button>
+        </div>
       </div>
       <div id="checkedList"></div>
+
+      <div id="postponedSection" style="display:none;">
+        <div class="section-title">
+          <span>Para a próxima compra</span>
+          <span id="postponedCount" class="counts-chip">0</span>
+        </div>
+        <p class="notice" style="margin-top:0;">Voltam automaticamente para a lista ao finalizar esta compra.</p>
+        <div id="postponedList"></div>
+      </div>
     </main>
 
     <main id="historyTab" style="display:none;">
-      <div class="section-title"><span>Compras anteriores</span></div>
+      <div class="section-title">
+        <span>Compras anteriores</span>
+        <button id="clearHistoryBtn" class="btn btn-secondary btn-sm" type="button" style="display:none;">Limpar histórico</button>
+      </div>
       <div id="historyError" class="alert-pill alert-error" role="alert"></div>
       <div id="tripsList"></div>
     </main>
@@ -817,6 +936,7 @@
       <div id="modalSubtotal" class="subtotal-preview tabular">Subtotal: R$ 0,00</div>
       <div class="modal-actions">
         <button id="modalCancel" class="btn btn-secondary" type="button">Cancelar</button>
+        <button id="modalPostpone" class="btn btn-secondary" type="button" style="display:none;">Próxima compra</button>
         <button id="modalUncheck" class="btn btn-danger" type="button" style="display:none;">Tirar</button>
         <button id="modalConfirm" class="btn" type="button">Colocar no carrinho</button>
       </div>
@@ -840,6 +960,19 @@
     let suggestionsLoading = false;
     let suggestionAdding = false;
     let budgetDrawerOpen = false;
+    let selectMode = false;
+    const selectedIds = new Set();
+
+    function updateBulkUi() {
+      const bar = document.getElementById("bulkBar");
+      const modeBtn = document.getElementById("selectModeBtn");
+      bar.style.display = selectMode ? "flex" : "none";
+      modeBtn.textContent = selectMode ? "Concluir" : "Selecionar";
+      document.getElementById("bulkCount").textContent = `${selectedIds.size} selecionado(s)`;
+      const hasSel = selectedIds.size > 0;
+      document.getElementById("bulkPostponeBtn").disabled = !hasSel;
+      document.getElementById("bulkDeleteBtn").disabled = !hasSel;
+    }
 
     function showBanner(msg) {
       if (!msg) return;
@@ -855,8 +988,12 @@
       const summary = state.summary || {};
       const cartTotal = Number(summary.cartTotal || 0);
       document.getElementById("cartTotal").textContent = fmtBRL(cartTotal);
-      document.getElementById("counts").textContent =
-        `${summary.checkedCount || 0} pegos · ${summary.pendingCount || 0} faltando`;
+      const countsParts = [
+        `${summary.checkedCount || 0} pegos`,
+        `${summary.pendingCount || 0} faltando`,
+      ];
+      if (summary.postponedCount) countsParts.push(`${summary.postponedCount} adiado(s)`);
+      document.getElementById("counts").textContent = countsParts.join(" · ");
 
       const budgetInput = document.getElementById("budgetInput");
       if (document.activeElement !== budgetInput) {
@@ -893,16 +1030,27 @@
         : "";
 
       const items = state.items || [];
-      const pending = items.filter((i) => !i.checked);
+      const validIds = new Set(items.map((i) => String(i.id)));
+      for (const id of [...selectedIds]) {
+        if (!validIds.has(id)) selectedIds.delete(id);
+      }
+
+      const pending = items.filter((i) => !i.checked && !i.postponed);
       const checked = items.filter((i) => i.checked);
+      const postponed = items.filter((i) => !i.checked && i.postponed);
 
       document.getElementById("finishBtn").style.display = checked.length ? "inline-flex" : "none";
+      document.getElementById("clearCartBtn").style.display = checked.length ? "inline-flex" : "none";
+
+      const checkSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
 
       const pEl = document.getElementById("pendingList");
       pEl.innerHTML = pending.length
-        ? pending.map((item) => `
-          <div class="item-card" data-id="${item.id}">
-            <span class="check-circle" aria-hidden="true"></span>
+        ? pending.map((item) => {
+            const isSel = selectMode && selectedIds.has(String(item.id));
+            return `
+          <div class="item-card${isSel ? " selected" : ""}" data-id="${item.id}">
+            <span class="check-circle" aria-hidden="true">${isSel ? checkSvg : ""}</span>
             <div class="item-main">
               <div class="item-name">${escapeHtml(item.name)}</div>
               <div class="item-sub">
@@ -910,22 +1058,27 @@
                 ${item.suggested_price ? ` · último: ${fmtBRL(item.suggested_price)}` : ""}
               </div>
             </div>
-            <button class="del-btn" data-del="${item.id}" title="Remover" type="button">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-            </button>
+            ${selectMode ? "" : `<div class="item-actions">
+              <button class="act-btn" data-postpone="${item.id}" title="Deixar para a próxima compra" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </button>
+              <button class="del-btn" data-del="${item.id}" title="Remover" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </div>`}
           </div>
-        `).join("")
+        `;
+          }).join("")
         : '<div class="empty">Nenhum item pendente. Adicione acima ou peça para a Alexa!</div>';
 
       const cEl = document.getElementById("checkedList");
       cEl.innerHTML = checked.length
         ? checked.map((item) => {
             const sub = typeof item.unit_price === "number" ? item.unit_price * item.quantity : null;
+            const isSel = selectMode && selectedIds.has(String(item.id));
             return `
-              <div class="item-card checked" data-id="${item.id}">
-                <span class="check-circle" aria-hidden="true">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                </span>
+              <div class="item-card checked${isSel ? " selected" : ""}" data-id="${item.id}">
+                <span class="check-circle" aria-hidden="true">${checkSvg}</span>
                 <div class="item-main">
                   <div class="item-name">${escapeHtml(item.name)}</div>
                   <div class="item-sub">
@@ -939,6 +1092,30 @@
             `;
           }).join("")
         : '<div class="empty">Carrinho vazio ainda.</div>';
+
+      const postSec = document.getElementById("postponedSection");
+      postSec.style.display = postponed.length ? "block" : "none";
+      document.getElementById("postponedCount").textContent = String(postponed.length);
+      document.getElementById("postponedList").innerHTML = postponed.map((item) => {
+        const isSel = selectMode && selectedIds.has(String(item.id));
+        return `
+          <div class="item-card postponed${isSel ? " selected" : ""}" data-id="${item.id}">
+            <div class="item-main">
+              <div class="item-name">${escapeHtml(item.name)}</div>
+              <div class="item-sub">
+                ${escapeHtml(item.quantity)} ${escapeHtml(item.unit)} · por ${escapeHtml(item.added_by)}
+              </div>
+            </div>
+            ${selectMode ? "" : `<div class="item-actions">
+              <button class="btn btn-secondary btn-sm" data-restore="${item.id}" type="button">Voltar</button>
+              <button class="del-btn" data-del="${item.id}" title="Remover" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </div>`}
+          </div>
+        `;
+      }).join("");
+      updateBulkUi();
     }
 
     function escapeHtml(s) {
@@ -952,6 +1129,7 @@
       document.getElementById("modalPrice").value = initialPrice !== "" ? String(initialPrice).replace(".", ",") : "";
       document.getElementById("modalQty").value = String(item.quantity).replace(".", ",");
       document.getElementById("modalUncheck").style.display = item.checked ? "inline-flex" : "none";
+      document.getElementById("modalPostpone").style.display = item.postponed ? "none" : "inline-flex";
       document.getElementById("modalConfirm").textContent = item.checked ? "Salvar preço" : "Colocar no carrinho";
       updateSubtotalPreview();
       document.getElementById("priceModal").classList.add("open");
@@ -1007,6 +1185,80 @@
       closeModal();
     });
 
+    document.getElementById("modalPostpone").addEventListener("click", async () => {
+      if (!activeItem) return;
+      await fetch(`/api/items/${activeItem.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ postponed: true }),
+      });
+      closeModal();
+    });
+
+    document.getElementById("selectModeBtn").addEventListener("click", () => {
+      selectMode = !selectMode;
+      if (!selectMode) selectedIds.clear();
+      if (currentState) render(currentState);
+      else updateBulkUi();
+    });
+
+    document.getElementById("bulkCancelBtn").addEventListener("click", () => {
+      selectMode = false;
+      selectedIds.clear();
+      if (currentState) render(currentState);
+      else updateBulkUi();
+    });
+
+    document.getElementById("bulkSelectAllBtn").addEventListener("click", () => {
+      if (!currentState) return;
+      const allIds = (currentState.items || []).map((i) => String(i.id));
+      if (selectedIds.size === allIds.length) {
+        selectedIds.clear();
+      } else {
+        allIds.forEach((id) => selectedIds.add(id));
+      }
+      render(currentState);
+    });
+
+    document.getElementById("bulkPostponeBtn").addEventListener("click", async () => {
+      if (!selectedIds.size) return;
+      const ids = [...selectedIds].map(Number);
+      await requestJSON("/api/items/batch-postpone", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids, postponed: true }),
+      });
+      selectMode = false;
+      selectedIds.clear();
+      if (currentState) updateBulkUi();
+    });
+
+    document.getElementById("bulkDeleteBtn").addEventListener("click", async () => {
+      if (!selectedIds.size) return;
+      if (!confirm(`Apagar ${selectedIds.size} item(ns) selecionado(s)?`)) return;
+      const ids = [...selectedIds].map(Number);
+      await requestJSON("/api/items/batch-delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids }),
+      });
+      selectMode = false;
+      selectedIds.clear();
+      if (currentState) updateBulkUi();
+    });
+
+    document.getElementById("resetListBtn").addEventListener("click", async () => {
+      if (!confirm("Apagar todos os itens da lista e limpar o orçamento?")) return;
+      selectMode = false;
+      selectedIds.clear();
+      await requestJSON("/api/list/reset", { method: "POST" });
+    });
+
+    document.getElementById("clearCartBtn").addEventListener("click", async () => {
+      if (!confirm("Remover todos os itens que estão no carrinho?")) return;
+      await requestJSON("/api/cart/clear", { method: "POST" });
+    });
+
     document.getElementById("addForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const input = document.getElementById("addInput");
@@ -1027,8 +1279,35 @@
         await fetch(`/api/items/${del.dataset.del}`, { method: "DELETE" });
         return;
       }
+      const postpone = e.target.closest("[data-postpone]");
+      if (postpone) {
+        e.stopPropagation();
+        await fetch(`/api/items/${postpone.dataset.postpone}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ postponed: true }),
+        });
+        return;
+      }
+      const restore = e.target.closest("[data-restore]");
+      if (restore) {
+        e.stopPropagation();
+        await fetch(`/api/items/${restore.dataset.restore}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ postponed: false }),
+        });
+        return;
+      }
       const card = e.target.closest(".item-card");
       if (card && currentState) {
+        if (selectMode) {
+          const id = String(card.dataset.id);
+          if (selectedIds.has(id)) selectedIds.delete(id);
+          else selectedIds.add(id);
+          render(currentState);
+          return;
+        }
         const item = currentState.items.find((i) => String(i.id) === card.dataset.id);
         if (item) openModal(item);
       }
@@ -1084,6 +1363,7 @@
         const { trips } = await requestJSON("/api/trips");
         if (version !== historyVersion) return;
         const el = document.getElementById("tripsList");
+        document.getElementById("clearHistoryBtn").style.display = trips.length ? "inline-flex" : "none";
         el.innerHTML = trips.length
           ? trips.map((t) => `
             <details class="history-entry">
@@ -1104,7 +1384,11 @@
                       ${item.checked_by ? ` · pego por ${escapeHtml(item.checked_by)}` : ""}</div>
                   </div>
                   <div class="item-price tabular">${typeof item.subtotal === "number" ? fmtBRL(item.subtotal) : typeof item.unit_price === "number" ? fmtBRL(item.unit_price * Number(item.quantity)) : "—"}</div>
-                </div>`).join("") || '<div class="empty">Sem detalhes nesta compra.</div>'}</div>
+                </div>`).join("") || '<div class="empty">Sem detalhes nesta compra.</div>'}
+                <div class="history-footer">
+                  <button class="btn btn-danger btn-sm" type="button" data-del-trip="${escapeHtml(t.id)}">Apagar esta compra</button>
+                </div>
+              </div>
             </details>
           `).join("")
           : '<div class="empty">Nenhuma compra finalizada ainda.</div>';
@@ -1175,6 +1459,20 @@
       } catch (err) { document.getElementById("suggestionsError").textContent = err.message; }
       finally { suggestionAdding = false; renderSuggestions(); }
     }
+
+    document.getElementById("tripsList").addEventListener("click", async (event) => {
+      const btn = event.target.closest("[data-del-trip]");
+      if (!btn) return;
+      if (!confirm("Apagar esta compra do histórico?")) return;
+      await requestJSON(`/api/trips/${btn.dataset.delTrip}`, { method: "DELETE" });
+      await loadHistory();
+    });
+
+    document.getElementById("clearHistoryBtn").addEventListener("click", async () => {
+      if (!confirm("Apagar todo o histórico de compras?")) return;
+      await requestJSON("/api/trips", { method: "DELETE" });
+      await loadHistory();
+    });
 
     document.getElementById("suggestionsList").addEventListener("click", (event) => {
       const button = event.target.closest("[data-suggestion]");

@@ -57,6 +57,9 @@ db.exec(`
 if (!db.pragma("table_info(lists)").some((column) => column.name === "budget")) {
   db.exec("ALTER TABLE lists ADD COLUMN budget REAL");
 }
+if (!db.pragma("table_info(items)").some((column) => column.name === "postponed")) {
+  db.exec("ALTER TABLE items ADD COLUMN postponed INTEGER NOT NULL DEFAULT 0");
+}
 db.prepare("INSERT OR IGNORE INTO lists (id, name) VALUES (1, 'Mercado')").run();
 
 export function setListBudget(listId, budget) {
@@ -76,12 +79,13 @@ export function getListState(listId = 1) {
        FROM items i
        LEFT JOIN price_history ph ON ph.name_norm = i.name_norm
        WHERE i.list_id = ?
-       ORDER BY i.checked ASC, i.updated_at DESC, i.id DESC`
+       ORDER BY i.checked ASC, i.postponed ASC, i.updated_at DESC, i.id DESC`
     )
     .all(listId);
 
   let cartTotal = 0;
   let checkedCount = 0;
+  let postponedCount = 0;
   let unpricedCount = 0;
   for (const item of items) {
     if (item.checked) {
@@ -91,6 +95,8 @@ export function getListState(listId = 1) {
       } else {
         unpricedCount += 1;
       }
+    } else if (item.postponed) {
+      postponedCount += 1;
     }
   }
 
@@ -100,8 +106,9 @@ export function getListState(listId = 1) {
     summary: {
       totalItems: items.length,
       checkedCount,
+      postponedCount,
       unpricedCount,
-      pendingCount: items.length - checkedCount,
+      pendingCount: items.length - checkedCount - postponedCount,
       cartTotal: Math.round(cartTotal * 100) / 100,
       budget: list?.budget ?? null,
       remainingBudget: list?.budget == null ? null : Math.round((list.budget - cartTotal) * 100) / 100,
@@ -118,7 +125,7 @@ export function addItems(listId, entries, actor = "Sistema") {
      VALUES (?, ?, ?, ?, ?, ?, ?)`
   );
   const updateQtyStmt = db.prepare(
-    `UPDATE items SET quantity = quantity + ?, updated_at = datetime('now') WHERE id = ?`
+    `UPDATE items SET quantity = quantity + ?, postponed = 0, updated_at = datetime('now') WHERE id = ?`
   );
 
   const added = [];
@@ -154,7 +161,17 @@ export function updateItem(id, patch, actor = "Sistema") {
   const quantity = patch.quantity !== undefined && Number(patch.quantity) > 0 ? Number(patch.quantity) : existing.quantity;
   const unit = patch.unit !== undefined ? String(patch.unit).trim() || "un" : existing.unit;
   const category = patch.category !== undefined ? String(patch.category).trim() || "Geral" : existing.category;
-  const checked = patch.checked !== undefined ? (patch.checked ? 1 : 0) : existing.checked;
+  let checked = patch.checked !== undefined ? (patch.checked ? 1 : 0) : existing.checked;
+  let postponed = existing.postponed ? 1 : 0;
+  if (patch.postponed === true) {
+    postponed = 1;
+    checked = 0;
+  } else if (patch.postponed === false) {
+    postponed = 0;
+  }
+  if (patch.checked === true) {
+    postponed = 0;
+  }
   const unitPrice =
     patch.unit_price === null
       ? null
@@ -166,9 +183,9 @@ export function updateItem(id, patch, actor = "Sistema") {
   db.prepare(
     `UPDATE items
      SET name = ?, name_norm = ?, quantity = ?, unit = ?, category = ?,
-         checked = ?, unit_price = ?, checked_by = ?, updated_at = datetime('now')
+         checked = ?, postponed = ?, unit_price = ?, checked_by = ?, updated_at = datetime('now')
      WHERE id = ?`
-  ).run(name, nameNorm, quantity, unit, category, checked, unitPrice, checkedBy, id);
+  ).run(name, nameNorm, quantity, unit, category, checked, postponed, unitPrice, checkedBy, id);
 
   if (checked && typeof unitPrice === "number" && !Number.isNaN(unitPrice) && unitPrice > 0) {
     db.prepare(
@@ -211,6 +228,7 @@ export function finishTrip(listId, actor = "Sistema") {
       .run(listId, total, checked.length, JSON.stringify(checked), actor);
     db.prepare("DELETE FROM items WHERE list_id = ? AND checked = 1").run(listId);
     db.prepare("UPDATE lists SET budget = NULL WHERE id = ?").run(listId);
+    db.prepare("UPDATE items SET postponed = 0, updated_at = datetime('now') WHERE list_id = ? AND postponed = 1").run(listId);
     return Number(res.lastInsertRowid);
   });
 
@@ -236,4 +254,65 @@ export function getShoppingSuggestions(listId = 1) {
     .map((trip) => ({ ...trip, items: JSON.parse(trip.items_json) }));
   const currentItems = db.prepare("SELECT name FROM items WHERE list_id = ?").all(listId);
   return buildShoppingSuggestions(trips, currentItems, now);
+}
+
+function validateIdList(ids) {
+  if (!Array.isArray(ids) || ids.length < 1 || ids.length > 200) {
+    throw new TypeError("ids must be a non-empty array with at most 200 items");
+  }
+  return ids.map((id) => {
+    if (!Number.isInteger(id) || id <= 0) {
+      throw new TypeError("each id must be a positive integer");
+    }
+    return id;
+  });
+}
+
+export function deleteItemsBatch(listId, ids) {
+  const validIds = validateIdList(ids);
+  const stmt = db.prepare("DELETE FROM items WHERE list_id = ? AND id = ?");
+  let deleted = 0;
+  const tx = db.transaction((list) => {
+    for (const id of list) {
+      deleted += stmt.run(listId, id).changes;
+    }
+  });
+  tx(validIds);
+  return deleted;
+}
+
+export function postponeItemsBatch(listId, ids, postponed = true) {
+  const validIds = validateIdList(ids);
+  const stmt = postponed
+    ? db.prepare("UPDATE items SET postponed = 1, checked = 0, checked_by = NULL, updated_at = datetime('now') WHERE list_id = ? AND id = ?")
+    : db.prepare("UPDATE items SET postponed = 0, updated_at = datetime('now') WHERE list_id = ? AND id = ?");
+  let updated = 0;
+  const tx = db.transaction((list) => {
+    for (const id of list) {
+      updated += stmt.run(listId, id).changes;
+    }
+  });
+  tx(validIds);
+  return updated;
+}
+
+export function clearCart(listId = 1) {
+  return db.prepare("DELETE FROM items WHERE list_id = ? AND checked = 1").run(listId).changes;
+}
+
+export function resetList(listId = 1) {
+  const tx = db.transaction(() => {
+    const deleted = db.prepare("DELETE FROM items WHERE list_id = ?").run(listId).changes;
+    db.prepare("UPDATE lists SET budget = NULL WHERE id = ?").run(listId);
+    return deleted;
+  });
+  return tx();
+}
+
+export function deleteTrip(listId, tripId) {
+  return db.prepare("DELETE FROM shopping_trips WHERE id = ? AND list_id = ?").run(tripId, listId).changes > 0;
+}
+
+export function clearTrips(listId = 1) {
+  return db.prepare("DELETE FROM shopping_trips WHERE list_id = ?").run(listId).changes;
 }

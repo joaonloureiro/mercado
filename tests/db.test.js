@@ -95,3 +95,57 @@ test("suggestions read all last-180-day snapshots independently of recent-trip l
   api.addItems(1, [{ name: "CAFÉ" }]);
   assert.equal(api.getShoppingSuggestions().suggestions.length, 0);
 });
+
+test("postponed items stay out of pending, auto-restore on finishTrip, and un-postpone on re-add", () => {
+  const [arroz, leite, cafe] = api.addItems(1, [{ name: "Arroz" }, { name: "Leite" }, { name: "Café" }]);
+  api.updateItem(arroz.id, { postponed: true });
+  api.updateItem(leite.id, { checked: true, unit_price: 5 });
+  let state = api.getListState();
+  assert.equal(state.summary.pendingCount, 1);
+  assert.equal(state.summary.postponedCount, 1);
+  assert.equal(state.summary.checkedCount, 1);
+  assert.equal(state.items.find((i) => i.id === arroz.id).postponed, 1);
+
+  api.addItems(1, [{ name: "Arroz", quantity: 1 }]);
+  state = api.getListState();
+  assert.equal(state.items.find((i) => i.id === arroz.id).postponed, 0);
+  assert.equal(state.summary.pendingCount, 2);
+
+  api.updateItem(cafe.id, { postponed: true });
+  api.finishTrip(1, "João");
+  state = api.getListState();
+  assert.equal(state.items.find((i) => i.id === cafe.id).postponed, 0);
+  assert.equal(state.summary.pendingCount, 2);
+});
+
+test("batch delete/postpone, clearCart, resetList, deleteTrip and clearTrips work safely", () => {
+  const [a, b, c] = api.addItems(1, [{ name: "Item A" }, { name: "Item B" }, { name: "Item C" }]);
+  assert.equal(api.postponeItemsBatch(1, [a.id, b.id], true), 2);
+  assert.equal(api.getListState().summary.postponedCount, 2);
+  assert.equal(api.postponeItemsBatch(1, [a.id], false), 1);
+  assert.equal(api.getListState().summary.postponedCount, 1);
+
+  api.updateItem(c.id, { checked: true, unit_price: 10 });
+  assert.equal(api.clearCart(1), 1);
+  assert.equal(api.getListState().summary.checkedCount, 0);
+
+  assert.equal(api.deleteItemsBatch(1, [a.id]), 1);
+  assert.equal(api.getListState().items.length, 1);
+
+  api.setListBudget(1, 200);
+  assert.equal(api.resetList(1), 1);
+  assert.equal(api.getListState().items.length, 0);
+  assert.equal(api.getListState().summary.budget, null);
+
+  const [d, e] = api.addItems(1, [{ name: "D" }, { name: "E" }]);
+  api.updateItem(d.id, { checked: true, unit_price: 4 });
+  const t1 = api.finishTrip(1, "João");
+  api.updateItem(e.id, { checked: true, unit_price: 8 });
+  const t2 = api.finishTrip(1, "Maria");
+  assert.equal(api.getRecentTrips().length, 2);
+  assert.equal(api.deleteTrip(1, t1.id), true);
+  assert.equal(api.deleteTrip(1, t1.id), false);
+  assert.equal(api.getRecentTrips().map((t) => t.id)[0], t2.id);
+  assert.equal(api.clearTrips(1), 1);
+  assert.equal(api.getRecentTrips().length, 0);
+});

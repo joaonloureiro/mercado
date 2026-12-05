@@ -7,8 +7,14 @@ import {
   addItems,
   updateItem,
   deleteItem,
+  deleteItemsBatch,
+  postponeItemsBatch,
+  clearCart,
+  resetList,
   finishTrip,
   getRecentTrips,
+  deleteTrip,
+  clearTrips,
   setListBudget,
   getShoppingSuggestions,
 } from "./db.js";
@@ -187,7 +193,11 @@ app.patch("/api/items/:id", requireAuth, (req, res) => {
   if (!updated) return res.status(404).json({ error: "Item não encontrado." });
 
   let message = `${req.user.name} atualizou ${updated.name}`;
-  if (req.body.checked === true) {
+  if (req.body.postponed === true) {
+    message = `${req.user.name} deixou ${updated.name} para a próxima compra`;
+  } else if (req.body.postponed === false) {
+    message = `${req.user.name} voltou ${updated.name} para a lista`;
+  } else if (req.body.checked === true) {
     const priceStr =
       typeof updated.unit_price === "number"
         ? ` — R$ ${(updated.unit_price * updated.quantity).toFixed(2).replace(".", ",")}`
@@ -213,6 +223,57 @@ app.delete("/api/items/:id", requireAuth, (req, res) => {
   res.json({ ok: true, state: getListState(1) });
 });
 
+app.post("/api/items/batch-delete", requireAuth, (req, res) => {
+  try {
+    const deleted = deleteItemsBatch(1, req.body?.ids);
+    broadcast({
+      actor: req.user.name,
+      type: "delete",
+      message: `${req.user.name} removeu ${deleted} item(ns)`,
+    });
+    res.json({ deleted, state: getListState(1) });
+  } catch {
+    res.status(400).json({ error: "Lista de itens inválida." });
+  }
+});
+
+app.post("/api/items/batch-postpone", requireAuth, (req, res) => {
+  try {
+    const postponed = req.body?.postponed !== undefined ? Boolean(req.body.postponed) : true;
+    const updated = postponeItemsBatch(1, req.body?.ids, postponed);
+    broadcast({
+      actor: req.user.name,
+      type: "update",
+      message: postponed
+        ? `${req.user.name} adiou ${updated} item(ns) para a próxima compra`
+        : `${req.user.name} voltou ${updated} item(ns) para a lista`,
+    });
+    res.json({ updated, state: getListState(1) });
+  } catch {
+    res.status(400).json({ error: "Lista de itens inválida." });
+  }
+});
+
+app.post("/api/cart/clear", requireAuth, (req, res) => {
+  const deleted = clearCart(1);
+  broadcast({
+    actor: req.user.name,
+    type: "delete",
+    message: `${req.user.name} limpou o carrinho`,
+  });
+  res.json({ deleted, state: getListState(1) });
+});
+
+app.post("/api/list/reset", requireAuth, (req, res) => {
+  const deleted = resetList(1);
+  broadcast({
+    actor: req.user.name,
+    type: "delete",
+    message: `${req.user.name} reiniciou a lista`,
+  });
+  res.json({ deleted, state: getListState(1) });
+});
+
 app.post("/api/trips/finish", requireAuth, (req, res) => {
   const trip = finishTrip(1, req.user.name);
   if (!trip) return res.status(400).json({ error: "Nenhum item no carrinho para finalizar." });
@@ -226,6 +287,31 @@ app.post("/api/trips/finish", requireAuth, (req, res) => {
 
 app.get("/api/trips", requireAuth, (_req, res) => {
   res.json({ trips: getRecentTrips(1) });
+});
+
+app.delete("/api/trips/:id", requireAuth, (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({ error: "Compra inválida." });
+  }
+  const removed = deleteTrip(1, id);
+  if (!removed) return res.status(404).json({ error: "Compra não encontrada." });
+  broadcast({
+    actor: req.user.name,
+    type: "history",
+    message: `${req.user.name} removeu uma compra do histórico`,
+  });
+  res.json({ ok: true });
+});
+
+app.delete("/api/trips", requireAuth, (req, res) => {
+  const deleted = clearTrips(1);
+  broadcast({
+    actor: req.user.name,
+    type: "history",
+    message: `${req.user.name} limpou o histórico de compras`,
+  });
+  res.json({ deleted });
 });
 
 // Alexa Custom Skill endpoint (supports multi-item PT-BR utterances)

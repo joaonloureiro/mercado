@@ -168,3 +168,21 @@ test('history ignores a stale request after an SSE refresh has finished', async 
   await old;
   assert.ok(!ui.element('tripsList').innerHTML.includes('stale'));
 });
+
+test('postponed items render separately and clearCartBtn toggles with checked items', () => {
+  const ui = app();
+  ui.run('render({items:[{id:1,name:"Arroz",quantity:1,unit:"kg",checked:0,postponed:0,added_by:"João"},{id:2,name:"Café",quantity:1,unit:"pct",checked:1,postponed:0,unit_price:12,added_by:"João",checked_by:"João"},{id:3,name:"Azeite",quantity:1,unit:"un",checked:0,postponed:1,added_by:"Maria"}],summary:{cartTotal:12,checkedCount:1,pendingCount:1,postponedCount:1,budget:null,remainingBudget:null,unpricedCount:0}})');
+  assert.match(ui.element('pendingList').innerHTML, /Arroz/);
+  assert.doesNotMatch(ui.element('pendingList').innerHTML, /Azeite/);
+  assert.match(ui.element('postponedList').innerHTML, /Azeite/);
+  assert.equal(ui.element('postponedSection').style.display, 'block');
+  assert.equal(ui.element('postponedCount').textContent, '1');
+  assert.equal(ui.element('clearCartBtn').style.display, 'inline-flex');
+});
+
+test('history renders delete trip button and toggles clearHistoryBtn', async () => {
+  const ui = app(() => ({ trips: [{ id: 7, finished_at: '2026-01-01 12:00:00', items_count: 1, finished_by: 'João', total: 10, items: [] }] }));
+  await ui.run('loadHistory()');
+  assert.equal(ui.element('clearHistoryBtn').style.display, 'inline-flex');
+  assert.match(ui.element('tripsList').innerHTML, /data-del-trip="7"/);
+});
