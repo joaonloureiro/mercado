@@ -126,11 +126,6 @@
       flex-wrap: wrap;
     }
 
-    .item-card.selected {
-      border-color: var(--accent);
-      background: rgba(16, 185, 129, 0.1);
-    }
-
     .item-card.postponed {
       opacity: 0.85;
       border-style: dashed;
@@ -507,6 +502,7 @@
     .item-card:hover {
       border-color: var(--border-strong);
       background: #151e30;
+      transform: scale(1.01);
     }
 
     .item-card:active {
@@ -516,6 +512,24 @@
     .item-card.checked {
       background: rgba(17, 24, 39, 0.72);
       border-color: rgba(16, 185, 129, 0.25);
+    }
+
+    .item-card.selected,
+    .item-card.selected:hover {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.14);
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35);
+    }
+
+    .item-card.selected:hover {
+      background: rgba(16, 185, 129, 0.18);
+      transform: scale(1.01);
+    }
+
+    .item-card.selected .check-circle {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #032217;
     }
 
     .check-circle {
