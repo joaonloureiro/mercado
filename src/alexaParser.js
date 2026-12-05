@@ -70,6 +70,55 @@ const LEADING_FILLERS = [
   /^(?:os?\s+itens?\s+)/i,
 ];
 
+// Conservative vocabulary for speech without commas. Unknown descriptions stay
+// intact rather than guessing that every word is a separate shopping item.
+const GROCERY_NAMES = new Set([
+  "arroz", "arroz integral", "feijao", "feijao preto", "feijao carioca",
+  "cafe", "cafe soluvel", "farinha", "farinha de trigo", "farinha de mandioca",
+  "miojo", "macarrao", "macarrao instantaneo", "pera", "peras", "ovo", "ovos",
+  "leite", "leites", "leite condensado", "leite em po", "leite de coco",
+  "creme de leite", "queijo", "queijo ralado", "queijo minas", "queijo prato",
+  "pao", "pao de forma", "pao integral", "pao de queijo", "manteiga", "margarina",
+  "requeijao", "iogurte", "presunto", "acucar", "acucar mascavo", "sal",
+  "oleo", "oleo de soja", "azeite", "azeite de oliva", "vinagre",
+  "banana", "maca", "laranja", "limao", "mamao", "manga", "uva", "abacaxi",
+  "melancia", "melao", "morango", "abacate", "tomate", "batata", "batata doce",
+  "cebola", "alho", "cenoura", "alface", "couve", "brocolis", "mandioca",
+  "pepino", "abobrinha", "abobora", "beterraba", "pimentao", "milho", "ervilha",
+  "frango", "carne", "carne moida", "peixe", "sardinha", "atum", "linguica",
+  "biscoito", "bolacha", "chocolate", "achocolatado", "aveia", "granola",
+  "agua", "agua mineral", "agua de coco", "suco", "refrigerante", "cerveja",
+  "molho de tomate", "extrato de tomate", "maionese", "ketchup", "mostarda",
+  "detergente", "sabao", "sabao em po", "sabao liquido", "amaciante",
+  "agua sanitaria", "desinfetante", "esponja", "papel higienico", "papel toalha",
+  "sabonete", "shampoo", "condicionador", "creme dental", "pasta de dente",
+]);
+
+function splitRecognizedGroceries(fragment) {
+  const words = fragment.trim().split(/\s+/);
+  if (words.length < 2 || words.length > 60) return [fragment];
+  const memo = new Map();
+  function segment(start) {
+    if (start === words.length) return [];
+    if (memo.has(start)) return memo.get(start);
+    // Prefer a complete compound name over its individual words.
+    for (let end = Math.min(words.length, start + 8); end > start; end--) {
+      const candidate = words.slice(start, end).join(" ");
+      const item = parseSingleFragment(candidate);
+      if (!item || !GROCERY_NAMES.has(normalizeName(item.name))) continue;
+      const rest = segment(end);
+      if (rest !== null) {
+        const result = [candidate, ...rest];
+        memo.set(start, result);
+        return result;
+      }
+    }
+    memo.set(start, null);
+    return null;
+  }
+  return segment(0) || [fragment];
+}
+
 function capitalize(str) {
   if (!str) return "";
   return str.charAt(0).toUpperCase() + str.slice(1);
@@ -157,7 +206,8 @@ export function parseShoppingItems(utterance) {
   const parts = cleaned
     .split(/(?:\s*[,;\n]\s*|\s+\be\b\s+|\s+\bmais\b\s+|\s+\btamb[eé]m\b\s+)/i)
     .map((p) => p.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .flatMap(splitRecognizedGroceries);
 
   const items = [];
   const seen = new Set();

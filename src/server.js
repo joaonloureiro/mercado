@@ -13,8 +13,10 @@ import {
   getShoppingSuggestions,
 } from "./db.js";
 import { parseShoppingItems } from "./alexaParser.js";
+import { resolveAlexaShoppingItems } from "./aiShoppingParser.js";
 import { verifyAlexaRequest } from "./alexaSecurity.js";
 import { logAlexaDiagnostic } from "./alexaDiagnostics.js";
+import { alexaResponse, unrecognizedAlexaResponse } from "./alexaResponses.js";
 import {
   buildLoginUrl,
   handleCallback,
@@ -227,16 +229,6 @@ app.get("/api/trips", requireAuth, (_req, res) => {
 });
 
 // Alexa Custom Skill endpoint (supports multi-item PT-BR utterances)
-function alexaResponse(speech, shouldEndSession = true) {
-  return {
-    version: "1.0",
-    response: {
-      outputSpeech: { type: "PlainText", text: speech },
-      shouldEndSession,
-    },
-  };
-}
-
 app.post("/api/alexa", async (req, res) => {
   let envelope;
   try {
@@ -266,7 +258,19 @@ app.post("/api/alexa", async (req, res) => {
 
     if (intent === "AddItemsIntent") {
       const raw = request.intent?.slots?.items?.value || "";
-      const parsed = parseShoppingItems(raw);
+      const parseStarted = performance.now();
+      const { items: parsed, source } = await resolveAlexaShoppingItems(raw);
+      const parserCode = source === "openrouter"
+        ? "PARSER_OPENROUTER_OK"
+        : source === "gemini"
+          ? "PARSER_GEMINI_OK"
+          : "PARSER_LOCAL_FALLBACK";
+      logAlexaDiagnostic({
+        event: "request_completed",
+        stage: "parser",
+        code: parserCode,
+        elapsedMs: performance.now() - parseStarted,
+      });
       if (parsed.length === 0) {
         return res.json(
           alexaResponse("Não entendi os itens. Pode repetir, por exemplo: adicionar arroz, feijão e café?", false)
@@ -312,7 +316,8 @@ app.post("/api/alexa", async (req, res) => {
     }
   }
 
-  return res.json(alexaResponse("Ok.", true));
+  if (request.type === "SessionEndedRequest") return res.json({});
+  return res.json(unrecognizedAlexaResponse());
   } catch {
     logAlexaDiagnostic({ event: "handler_failed", stage: "handler", code: "ALEXA_HANDLER_FAILED", status: 500 });
     return res.status(500).json({ error: "Alexa request failed" });

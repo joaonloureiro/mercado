@@ -3,12 +3,12 @@ const EVENTS = new Set([
   "request_verified", "response_sent",
   "received", "completed", "rejected", "verified",
 ]);
-const STAGES = new Set(["transport", "request", "signature", "timestamp", "envelope", "skill_id", "replay", "handler", "response"]);
+const STAGES = new Set(["transport", "request", "signature", "timestamp", "envelope", "skill_id", "replay", "handler", "parser", "response"]);
 const CODES = new Set([
   "ALEXA_SIGNATURE_INVALID", "ALEXA_TIMESTAMP_INVALID", "ALEXA_ENVELOPE_INVALID",
   "ALEXA_SKILL_ID_MISSING", "ALEXA_SKILL_ID_INVALID", "ALEXA_REPLAY_DETECTED",
   "ALEXA_HANDLER_FAILED", "ALEXA_INTERNAL_ERROR", "ALEXA_JSON_INVALID",
-  "ALEXA_BODY_TOO_LARGE",
+  "ALEXA_BODY_TOO_LARGE", "PARSER_OPENROUTER_OK", "PARSER_GEMINI_OK", "PARSER_LOCAL_FALLBACK",
 ]);
 const REQUEST_TYPES = new Set(["LaunchRequest", "IntentRequest", "SessionEndedRequest"]);
 
