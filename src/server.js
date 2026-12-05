@@ -249,7 +249,7 @@ app.post("/api/alexa", async (req, res) => {
 
   if (request.type === "LaunchRequest") {
     return res.json(
-      alexaResponse("Lista de mercado aberta. Pode dizer os itens que deseja adicionar.", false)
+      alexaResponse("Despensa aberta. Diga, por exemplo: acabou leite e café, ou anota arroz e feijão.", false)
     );
   }
 
@@ -273,7 +273,7 @@ app.post("/api/alexa", async (req, res) => {
       });
       if (parsed.length === 0) {
         return res.json(
-          alexaResponse("Não entendi os itens. Pode repetir, por exemplo: adicionar arroz, feijão e café?", false)
+          alexaResponse("Não entendi os itens. Diga, por exemplo: acabou arroz, feijão e café.", false)
         );
       }
       const added = addItems(1, parsed, "Alexa");
@@ -307,7 +307,7 @@ app.post("/api/alexa", async (req, res) => {
 
     if (intent === "AMAZON.HelpIntent") {
       return res.json(
-        alexaResponse("Você pode dizer: adicionar arroz, feijão e café, ou perguntar o que tem na lista.", false)
+        alexaResponse("Você pode dizer: acabou leite e café, anota arroz e feijão, ou perguntar o que tá faltando.", false)
       );
     }
 

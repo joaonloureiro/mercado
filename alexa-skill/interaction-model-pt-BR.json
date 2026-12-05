@@ -1,7 +1,7 @@
 {
   "interactionModel": {
     "languageModel": {
-      "invocationName": "meu mercado",
+      "invocationName": "despensa",
       "intents": [
         {
           "name": "AddItemsIntent",
@@ -12,33 +12,45 @@
             }
           ],
           "samples": [
-            "adicionar {items} na minha lista",
-            "adicionar {items}",
-            "adiciona {items}",
-            "colocar {items}",
-            "coloca {items}",
-            "botar {items}",
-            "bota {items}",
-            "comprar {items}",
+            "acabou {items}",
+            "acabou o {items}",
+            "acabou a {items}",
+            "ta faltando {items}",
+            "tá faltando {items}",
+            "está faltando {items}",
+            "falta {items}",
+            "anota {items}",
+            "anota aí {items}",
             "anotar {items}",
-            "inclui {items}",
-            "põe {items} na lista",
-            "coloca na lista {items}",
-            "adicionar {items} na lista",
-            "coloca {items} na lista"
+            "precisa de {items}",
+            "precisamos de {items}",
+            "precisa comprar {items}",
+            "lembra de comprar {items}",
+            "pega {items}",
+            "traz {items}",
+            "adiciona {items}",
+            "adicionar {items}",
+            "coloca {items}",
+            "bota {items}",
+            "põe {items}",
+            "comprar {items}"
           ]
         },
         {
           "name": "ListItemsIntent",
           "slots": [],
           "samples": [
-            "o que tem na lista",
+            "o que tá faltando",
+            "o que está faltando",
             "o que falta comprar",
-            "me fala os itens da lista",
+            "o que precisa comprar",
+            "o que tem pra comprar",
+            "o que tem na despensa",
+            "me fala os itens",
             "quais são as compras",
+            "listar compras",
             "ler a lista",
-            "quais itens faltam",
-            "listar compras"
+            "o que tem na lista"
           ]
         },
         { "name": "AMAZON.CancelIntent", "samples": [] },
