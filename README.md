@@ -11,6 +11,17 @@ LOCAL_DEV_USER="João" SESSION_SECRET="dev-secret-change-me-1234" DATA_DIR="./da
 
 Abra `http://localhost:3000`.
 
+## Segredos para produção no homelab
+
+O Stack Komodo no Beelink exige estes segredos, declarados em `contracts/secrets.toml` no repositório `homelab-beelink` e armazenados somente no arquivo SOPS criptografado usado pelo Komodo:
+
+| Nome | Como provisionar |
+| --- | --- |
+| `AUTH_MERCADO_CLIENT_SECRET` | Segredo gerado pelo provider OIDC confidencial do Authentik. |
+| `MERCADO_SESSION_SECRET` | 32 bytes aleatórios criptograficamente seguros, codificados como 64 caracteres hexadecimais minúsculos. |
+
+Não registre os valores no Git, em `.env` versionado ou no chat. O Stack injeta os valores no container; `ALEXA_SKILL_ID` é configuração não secreta e não substitui esses segredos.
+
 ## Configurar a Alexa Custom Skill existente
 
 O modelo de interação está em `alexa-skill/interaction-model-pt-BR.json`. Ele oferece inclusão de vários produtos numa frase (com quantidade/unidade) e leitura dos itens pendentes. Como a Skill já foi criada no console, não crie outra.
