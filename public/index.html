@@ -201,6 +201,14 @@
       text-align: center;
     }
     .empty { color: var(--muted); text-align: center; padding: 28px 12px; font-size: 0.92rem; }
+    .notice { color: var(--muted); font-size: 0.85rem; margin: 8px 0 14px; }
+    .error, .over-budget { color: var(--danger); }
+    .history-items { padding-left: 12px; }
+    .history-entry summary::before { content: "▸"; color: var(--muted); }
+    .history-entry[open] summary::before { content: "▾"; }
+    .budget-form { align-items: end; }
+    .budget-form .field { flex: 1; min-width: 0; }
+    .btn:disabled { opacity: 0.55; cursor: wait; }
   </style>
 </head>
 <body>
@@ -227,6 +235,15 @@
     </header>
 
     <main id="listTab">
+      <form id="budgetForm" class="add-form budget-form">
+        <div class="field"><label for="budgetInput">Orçamento (R$)</label>
+          <input id="budgetInput" type="text" inputmode="decimal" placeholder="Sem orçamento" autocomplete="off" aria-describedby="budgetHelp" /></div>
+        <button id="budgetSave" class="btn btn-secondary" type="submit">Salvar</button>
+      </form>
+      <div id="budgetHelp" class="notice">Compartilhado nesta compra. Deixe em branco e salve para remover; finalizar a compra limpa o orçamento.</div>
+      <div id="budgetRemaining" class="notice" aria-live="polite"></div>
+      <div id="unpricedWarning" class="notice" aria-live="polite"></div>
+      <div id="budgetError" class="notice error" role="alert"></div>
       <form id="addForm" class="add-form">
         <input id="addInput" type="text" placeholder="Ex: arroz, 2 leites, 3 kg batata" autocomplete="off" />
         <button class="btn" type="submit">+</button>
@@ -246,12 +263,23 @@
 
     <main id="historyTab" style="display:none;">
       <div class="section-title"><span>Compras anteriores</span></div>
+      <div id="historyError" class="notice error" role="alert"></div>
       <div id="tripsList"></div>
+    </main>
+
+    <main id="suggestionsTab" style="display:none;">
+      <div class="section-title"><span>Sugestões de recompra</span>
+        <button id="refreshSuggestions" class="btn btn-secondary" type="button" style="padding:6px 10px;">Atualizar</button></div>
+      <p class="notice">Baseadas em até 6 meses de histórico e em itens comprados em pelo menos 2 datas, inclusive compras bimestrais. Mostram reposições vencidas ou previstas para os próximos 14 dias. São estimativas, não certezas de que você precisa comprar. Nada é adicionado automaticamente.</p>
+      <div id="suggestionsStatus" class="notice" aria-live="polite"></div>
+      <div id="suggestionsError" class="notice error" role="alert"></div>
+      <div id="suggestionsList"></div>
     </main>
 
     <nav class="tabs">
       <button class="tab-btn active" data-tab="list">Lista ao vivo</button>
       <button class="tab-btn" data-tab="history">Histórico</button>
+      <button class="tab-btn" data-tab="suggestions">Sugestões</button>
     </nav>
   </div>
 
@@ -287,6 +315,12 @@
     let currentState = null;
     let activeItem = null;
     let bannerTimer = null;
+    let activeTab = "list";
+    let historyVersion = 0;
+    let suggestions = [];
+    let suggestionsVersion = 0;
+    let suggestionsLoading = false;
+    let suggestionAdding = false;
 
     function showBanner(msg) {
       if (!msg) return;
@@ -302,6 +336,16 @@
       document.getElementById("cartTotal").textContent = fmtBRL(state.summary.cartTotal);
       document.getElementById("counts").textContent =
         `${state.summary.checkedCount} pegos · ${state.summary.pendingCount} faltando`;
+      const budgetInput = document.getElementById("budgetInput");
+      if (document.activeElement !== budgetInput) {
+        budgetInput.value = state.summary.budget == null ? "" : Number(state.summary.budget).toFixed(2).replace(".", ",");
+      }
+      const remaining = document.getElementById("budgetRemaining");
+      remaining.textContent = state.summary.budget == null ? "Sem orçamento definido." :
+        `${state.summary.remainingBudget < 0 ? "Orçamento excedido · saldo" : "Saldo disponível"}: ${fmtBRL(state.summary.remainingBudget)}`;
+      remaining.classList.toggle("over-budget", state.summary.remainingBudget < 0);
+      document.getElementById("unpricedWarning").textContent = state.summary.unpricedCount
+        ? `${state.summary.unpricedCount} item(ns) no carrinho sem preço: o total e o saldo ainda estão incompletos.` : "";
 
       const pending = state.items.filter((i) => !i.checked);
       const checked = state.items.filter((i) => i.checked);
@@ -315,7 +359,7 @@
             <div class="item-main">
               <div class="item-name">${escapeHtml(item.name)}</div>
               <div class="item-sub">
-                ${item.quantity} ${escapeHtml(item.unit)} · por ${escapeHtml(item.added_by)}
+                ${escapeHtml(item.quantity)} ${escapeHtml(item.unit)} · por ${escapeHtml(item.added_by)}
                 ${item.suggested_price ? ` · último: ${fmtBRL(item.suggested_price)}` : ""}
               </div>
             </div>
@@ -333,7 +377,7 @@
                 <div class="item-main">
                   <div class="item-name">${escapeHtml(item.name)}</div>
                   <div class="item-sub">
-                    ${item.quantity} ${escapeHtml(item.unit)}
+                    ${escapeHtml(item.quantity)} ${escapeHtml(item.unit)}
                     ${typeof item.unit_price === "number" ? ` × ${fmtBRL(item.unit_price)}` : " (sem preço)"}
                     ${item.checked_by ? ` · pego por ${escapeHtml(item.checked_by)}` : ""}
                   </div>
@@ -346,7 +390,7 @@
     }
 
     function escapeHtml(s) {
-      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
 
     function openModal(item) {
@@ -432,31 +476,155 @@
       await fetch("/api/trips/finish", { method: "POST" });
     });
 
+    async function requestJSON(url, options) {
+      const res = await fetch(url, options);
+      if (res.status === 401) {
+        document.getElementById("appView").style.display = "none";
+        document.getElementById("loginView").style.display = "flex";
+        throw new Error("Sessão expirada. Entre novamente.");
+      }
+      if (!res.ok) throw new Error("Não foi possível concluir. Tente novamente.");
+      return res.json();
+    }
+
+    document.getElementById("budgetForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = document.getElementById("budgetSave");
+      if (button.disabled) return;
+      const error = document.getElementById("budgetError");
+      error.textContent = "";
+      const raw = document.getElementById("budgetInput").value.trim();
+      const budget = raw === "" ? null : Number(raw.replace(",", "."));
+      if (budget !== null && (!Number.isFinite(budget) || budget < 0)) {
+        error.textContent = "Informe um orçamento válido, maior ou igual a zero.";
+        return;
+      }
+      button.disabled = true;
+      try {
+        const result = await requestJSON("/api/budget", {
+          method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ budget }),
+        });
+        if (result.summary) render(result);
+        else if (result.state) render(result.state);
+        showBanner("Orçamento salvo.");
+      } catch (err) { error.textContent = err.message; }
+      finally { button.disabled = false; }
+    });
+
     async function loadHistory() {
-      const res = await fetch("/api/trips");
-      const { trips } = await res.json();
+      const version = ++historyVersion;
+      const error = document.getElementById("historyError");
+      error.textContent = "";
+      try {
+      const { trips } = await requestJSON("/api/trips");
+      if (version !== historyVersion) return;
       const el = document.getElementById("tripsList");
       el.innerHTML = trips.length
         ? trips.map((t) => `
-          <div class="item-card" style="cursor:default;">
+          <details class="history-entry">
+          <summary class="item-card">
             <div class="item-main">
-              <div class="item-name">${new Date(t.finished_at + "Z").toLocaleDateString("pt-BR")} · ${t.items_count} itens</div>
+              <div class="item-name">${formatDate(t.finished_at)} · ${escapeHtml(t.items_count)} itens</div>
               <div class="item-sub">Finalizada por ${escapeHtml(t.finished_by)}</div>
             </div>
             <div class="item-price">${fmtBRL(t.total)}</div>
-          </div>
+          </summary>
+          <div class="history-items">${(t.items || []).map((item) => `
+            <div class="item-card" style="cursor:default;">
+              <div class="item-main">
+                <div class="item-name">${escapeHtml(item.name)}</div>
+                <div class="item-sub">${escapeHtml(item.quantity)} ${escapeHtml(item.unit)}
+                  · unitário: ${typeof item.unit_price === "number" ? fmtBRL(item.unit_price) : "sem preço"}
+                  ${item.checked_by ? ` · pego por ${escapeHtml(item.checked_by)}` : ""}</div>
+              </div>
+              <div class="item-price">${typeof item.subtotal === "number" ? fmtBRL(item.subtotal) : typeof item.unit_price === "number" ? fmtBRL(item.unit_price * Number(item.quantity)) : "—"}</div>
+            </div>`).join("") || '<div class="empty">Sem detalhes nesta compra.</div>'}</div>
+          </details>
         `).join("")
         : '<div class="empty">Nenhuma compra finalizada ainda.</div>';
+      } catch (err) { if (version === historyVersion) error.textContent = err.message; }
     }
+
+    function formatDate(value) {
+      const raw = String(value || "");
+      const date = new Date(raw + (/Z$|[+-]\d\d:\d\d$/.test(raw) ? "" : "Z"));
+      return Number.isNaN(date.getTime()) ? "Data indisponível" : date.toLocaleDateString("pt-BR");
+    }
+
+    function renderSuggestions() {
+      document.getElementById("suggestionsList").innerHTML = suggestions.map((item, index) => `
+        <div class="item-card" style="cursor:default;">
+          <div class="item-main">
+            <div class="item-name">${escapeHtml(item.name)}</div>
+            <div class="item-sub">${escapeHtml(item.quantity)} ${escapeHtml(item.unit)} · ${escapeHtml(item.purchaseCount)} compras
+              · última: ${formatDate(item.lastPurchasedAt)}</div>
+            <div class="item-sub">Intervalo estimado: ${escapeHtml(item.intervalDays)} dias
+              · ${item.due ? "Pode estar na hora de repor" : "Próxima estimativa"}: ${formatDate(item.dueAt)}
+              ${typeof item.estimatedUnitPrice === "number" ? ` · preço estimado: ${fmtBRL(item.estimatedUnitPrice)}` : " · sem preço estimado"}</div>
+          </div>
+          <button class="btn btn-secondary" type="button" data-suggestion="${index}" ${suggestionAdding || suggestionsLoading ? "disabled" : ""}>Adicionar</button>
+        </div>`).join("");
+    }
+
+    async function loadSuggestions() {
+      const version = ++suggestionsVersion;
+      suggestionsLoading = true;
+      document.getElementById("suggestionsError").textContent = "";
+      document.getElementById("suggestionsStatus").textContent = "Carregando sugestões…";
+      renderSuggestions();
+      try {
+        const result = await requestJSON("/api/suggestions");
+        if (version !== suggestionsVersion) return;
+        suggestions = result.suggestions;
+        document.getElementById("suggestionsStatus").textContent = suggestions.length
+          ? `${result.historyTrips} compras analisadas nos últimos ${result.windowDays} dias.`
+          : result.historyTrips < 2 ? "Histórico insuficiente: finalize mais compras para identificar itens recorrentes."
+          : `Nenhuma sugestão no momento. São necessárias pelo menos 2 compras do mesmo item nos últimos ${result.windowDays} dias; itens já na lista ou com reposição mais distante não aparecem.`;
+      } catch (err) {
+        if (version !== suggestionsVersion) return;
+        suggestions = [];
+        document.getElementById("suggestionsStatus").textContent = "";
+        document.getElementById("suggestionsError").textContent = err.message;
+      } finally {
+        if (version === suggestionsVersion) { suggestionsLoading = false; renderSuggestions(); }
+      }
+    }
+
+    async function addSuggestion(index) {
+      if (suggestionAdding || suggestionsLoading || !suggestions[index]) return;
+      const { name, quantity, unit } = suggestions[index];
+      suggestionAdding = true;
+      document.getElementById("suggestionsError").textContent = "";
+      renderSuggestions();
+      try {
+        await requestJSON("/api/items", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ items: [{ name, quantity, unit }] }),
+        });
+        // Invalidate the old button immediately, even if refreshing subsequently fails.
+        suggestions = [];
+        showBanner("Item adicionado à lista.");
+        await loadSuggestions();
+      } catch (err) { document.getElementById("suggestionsError").textContent = err.message; }
+      finally { suggestionAdding = false; renderSuggestions(); }
+    }
+
+    document.getElementById("suggestionsList").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-suggestion]");
+      if (button && !button.disabled) addSuggestion(Number(button.dataset.suggestion));
+    });
+    document.getElementById("refreshSuggestions").addEventListener("click", loadSuggestions);
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        const isHistory = btn.dataset.tab === "history";
-        document.getElementById("listTab").style.display = isHistory ? "none" : "block";
-        document.getElementById("historyTab").style.display = isHistory ? "block" : "none";
-        if (isHistory) loadHistory();
+        activeTab = btn.dataset.tab;
+        ["list", "history", "suggestions"].forEach((tab) => {
+          document.getElementById(tab + "Tab").style.display = activeTab === tab ? "block" : "none";
+        });
+        if (activeTab === "history") loadHistory();
+        if (activeTab === "suggestions") loadSuggestions();
       });
     });
 
@@ -467,6 +635,8 @@
       es.addEventListener("update", (ev) => {
         const data = JSON.parse(ev.data);
         render(data.state);
+        if (activeTab === "history") loadHistory();
+        if (activeTab === "suggestions") loadSuggestions();
         if (data.activity) showBanner(data.activity.message);
       });
       es.onerror = () => {

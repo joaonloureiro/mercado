@@ -2,6 +2,7 @@ import Database from "better-sqlite3";
 import path from "node:path";
 import fs from "node:fs";
 import { normalizeName } from "./alexaParser.js";
+import { buildShoppingSuggestions } from "./shoppingSuggestions.js";
 
 const DATA_DIR = process.env.DATA_DIR || "/data";
 fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -52,7 +53,20 @@ db.exec(`
 `);
 
 // Ensure default shared list exists
+// Additive migration also supports databases created before budgets existed.
+if (!db.pragma("table_info(lists)").some((column) => column.name === "budget")) {
+  db.exec("ALTER TABLE lists ADD COLUMN budget REAL");
+}
 db.prepare("INSERT OR IGNORE INTO lists (id, name) VALUES (1, 'Mercado')").run();
+
+export function setListBudget(listId, budget) {
+  if (budget !== null && (typeof budget !== "number" || !Number.isFinite(budget) || budget < 0 || budget > 1e9)) {
+    throw new TypeError("Budget must be null or a finite number between 0 and 1000000000");
+  }
+  const rounded = budget === null ? null : Math.round(budget * 100) / 100;
+  db.prepare("UPDATE lists SET budget = ? WHERE id = ?").run(rounded, listId);
+  return getListState(listId);
+}
 
 export function getListState(listId = 1) {
   const list = db.prepare("SELECT * FROM lists WHERE id = ?").get(listId);
@@ -68,11 +82,14 @@ export function getListState(listId = 1) {
 
   let cartTotal = 0;
   let checkedCount = 0;
+  let unpricedCount = 0;
   for (const item of items) {
     if (item.checked) {
       checkedCount += 1;
       if (typeof item.unit_price === "number" && !Number.isNaN(item.unit_price)) {
         cartTotal += item.unit_price * item.quantity;
+      } else {
+        unpricedCount += 1;
       }
     }
   }
@@ -83,8 +100,11 @@ export function getListState(listId = 1) {
     summary: {
       totalItems: items.length,
       checkedCount,
+      unpricedCount,
       pendingCount: items.length - checkedCount,
       cartTotal: Math.round(cartTotal * 100) / 100,
+      budget: list?.budget ?? null,
+      remainingBudget: list?.budget == null ? null : Math.round((list.budget - cartTotal) * 100) / 100,
     },
   };
 }
@@ -190,6 +210,7 @@ export function finishTrip(listId, actor = "Sistema") {
       )
       .run(listId, total, checked.length, JSON.stringify(checked), actor);
     db.prepare("DELETE FROM items WHERE list_id = ? AND checked = 1").run(listId);
+    db.prepare("UPDATE lists SET budget = NULL WHERE id = ?").run(listId);
     return Number(res.lastInsertRowid);
   });
 
@@ -202,4 +223,17 @@ export function getRecentTrips(listId = 1, limit = 15) {
     .prepare("SELECT * FROM shopping_trips WHERE list_id = ? ORDER BY id DESC LIMIT ?")
     .all(listId, limit)
     .map((t) => ({ ...t, items: JSON.parse(t.items_json) }));
+}
+
+export function getShoppingSuggestions(listId = 1) {
+  const now = new Date();
+  const cutoff = new Date(now.getTime() - 180 * 86_400_000).toISOString();
+  const trips = db.prepare(
+    `SELECT finished_at, items_json FROM shopping_trips
+     WHERE list_id = ? AND julianday(finished_at) >= julianday(?)
+       AND julianday(finished_at) <= julianday(?) ORDER BY finished_at, id`
+  ).all(listId, cutoff, now.toISOString())
+    .map((trip) => ({ ...trip, items: JSON.parse(trip.items_json) }));
+  const currentItems = db.prepare("SELECT name FROM items WHERE list_id = ?").all(listId);
+  return buildShoppingSuggestions(trips, currentItems, now);
 }

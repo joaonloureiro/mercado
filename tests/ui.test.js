@@ -1,0 +1,170 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+function app(respond = () => ({ trips: [] })) {
+  const elements = new Map();
+  const element = (id) => {
+    if (!elements.has(id)) elements.set(id, {
+      value: '', textContent: '', innerHTML: '', style: {}, dataset: {}, disabled: false,
+      classList: { add() {}, remove() {}, toggle() {} },
+      listeners: {}, addEventListener(name, fn) { this.listeners[name] = fn; },
+    });
+    return elements.get(id);
+  };
+  const calls = [];
+  const tabs = ['list', 'history', 'suggestions'].map((name) => {
+    const tab = element('tab-' + name);
+    tab.dataset.tab = name;
+    return tab;
+  });
+  const context = vm.createContext({
+    document: { getElementById: element, querySelectorAll: () => tabs, activeElement: null },
+    fetch: async (url, options) => {
+      calls.push({ url, options });
+      if (url === '/api/me') return { ok: false };
+      const result = await respond(url, options);
+      if (result?.httpStatus) return { ok: false, status: result.httpStatus };
+      return { ok: true, status: 200, json: async () => result };
+    },
+    setTimeout: () => 0, clearTimeout() {},
+    EventSource: class { constructor() { element('events').stream = this; } addEventListener(name, fn) { this[name] = fn; } },
+    confirm: () => true,
+  });
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], context);
+  return { element, calls, context, run: (code) => vm.runInContext(code, context) };
+}
+
+test('history expands saved items and escapes every snapshot text including quantity', async () => {
+  const ui = app(() => ({ trips: [{ finished_at: '2026-01-01 12:00:00', items_count: 1,
+    finished_by: '<owner>', total: 12, items: [{ name: '<milk>', quantity: '<img>', unit: '<unit>',
+      unit_price: 6, subtotal: 12, checked_by: '<buyer>' }] }] }));
+  await ui.run('loadHistory()');
+  const html = ui.element('tripsList').innerHTML;
+  assert.match(html, /<details/);
+  for (const value of ['milk', 'img', 'unit', 'buyer', 'owner']) assert.ok(html.includes(`&lt;${value}&gt;`));
+  assert.match(html, /R\$ 6,00/);
+  assert.match(html, /R\$ 12,00/);
+  assert.ok(!html.includes('<img>'));
+});
+
+test('shared budget renders negative remaining and unpriced warning without replacing focused edits', async () => {
+  const ui = app(() => ({ state: { items: [], summary: { budget: null, remainingBudget: null } } }));
+  ui.run('render({items:[],summary:{cartTotal:25,checkedCount:1,pendingCount:0,budget:20,remainingBudget:-5,unpricedCount:1}})');
+  assert.equal(ui.element('budgetInput').value, '20,00');
+  assert.match(ui.element('budgetRemaining').textContent, /-5,00/);
+  assert.match(ui.element('unpricedWarning').textContent, /1.*sem preço/);
+  ui.element('budgetInput').value = '35,50';
+  ui.context.document.activeElement = ui.element('budgetInput');
+  ui.run('render({items:[],summary:{cartTotal:25,budget:30,remainingBudget:5,unpricedCount:0}})');
+  assert.equal(ui.element('budgetInput').value, '35,50');
+  ui.element('budgetInput').value = '';
+  await ui.element('budgetForm').listeners.submit({ preventDefault() {} });
+  assert.equal(ui.calls.at(-1).url, '/api/budget');
+  assert.deepEqual(JSON.parse(ui.calls.at(-1).options.body), { budget: null });
+});
+
+test('suggestions only add on explicit action and reject duplicate in-flight clicks', async () => {
+  let release;
+  const ui = app((url) => url === '/api/items' ? new Promise((resolve) => { release = resolve; }) :
+    { windowDays: 90, historyTrips: 3, suggestions: [{ name: '<milk>', quantity: 2, unit: 'un', purchaseCount: 2,
+      lastPurchasedAt: '2026-01-01', intervalDays: 7, dueAt: '2026-01-08', due: true, estimatedUnitPrice: 6 }] });
+  await ui.run('loadSuggestions()');
+  assert.match(ui.element('suggestionsList').innerHTML, /&lt;milk&gt;/);
+  assert.equal(ui.calls.filter((c) => c.url === '/api/items').length, 0);
+  const adding = ui.run('addSuggestion(0)');
+  await ui.run('addSuggestion(0)');
+  assert.equal(ui.calls.filter((c) => c.url === '/api/items').length, 1);
+  assert.deepEqual(JSON.parse(ui.calls.at(-1).options.body), { items: [{ name: '<milk>', quantity: 2, unit: 'un' }] });
+  release({});
+  await adding;
+  assert.equal(ui.calls.at(-1).url, '/api/suggestions');
+});
+
+test('budget validates input and sends decimal values, exposing failed saves and expired auth', async () => {
+  let response = {};
+  const ui = app(() => response);
+  const submit = () => ui.element('budgetForm').listeners.submit({ preventDefault() {} });
+  for (const value of ['abc', '-1']) {
+    ui.element('budgetInput').value = value;
+    await submit();
+    assert.match(ui.element('budgetError').textContent, /válido/);
+  }
+  assert.equal(ui.calls.filter((c) => c.url === '/api/budget').length, 0);
+  ui.element('budgetInput').value = '25,50';
+  response = { httpStatus: 500 };
+  await submit();
+  assert.deepEqual(JSON.parse(ui.calls.at(-1).options.body), { budget: 25.5 });
+  assert.match(ui.element('budgetError').textContent, /Tente novamente/);
+  assert.equal(ui.element('budgetSave').disabled, false);
+  response = { httpStatus: 401 };
+  await submit();
+  assert.equal(ui.element('appView').style.display, 'none');
+  assert.equal(ui.element('loginView').style.display, 'flex');
+  assert.match(ui.element('budgetError').textContent, /Sessão expirada/);
+});
+
+test('budget uses the endpoint state response without waiting for SSE', async () => {
+  const ui = app(() => ({ items: [], summary: { budget: 42, remainingBudget: 40, cartTotal: 2, unpricedCount: 0 } }));
+  ui.element('budgetInput').value = '42';
+  await ui.element('budgetForm').listeners.submit({ preventDefault() {} });
+  assert.match(ui.element('budgetRemaining').textContent, /40,00/);
+});
+
+test('suggestions distinguish insufficient history, empty history, and loading failure', async () => {
+  let response = { historyTrips: 1, suggestions: [] };
+  const ui = app(() => response);
+  await ui.run('loadSuggestions()');
+  assert.match(ui.element('suggestionsStatus').textContent, /insuficiente/);
+  response = { historyTrips: 3, suggestions: [] };
+  await ui.run('loadSuggestions()');
+  assert.match(ui.element('suggestionsStatus').textContent, /Nenhuma sugestão/);
+  response = { httpStatus: 503 };
+  await ui.run('loadSuggestions()');
+  assert.match(ui.element('suggestionsError').textContent, /Tente novamente/);
+  assert.equal(ui.element('suggestionsList').innerHTML, '');
+});
+
+test('tabs generalize to suggestions and SSE refreshes only the active secondary tab', async () => {
+  const ui = app((url) => url === '/api/trips' ? { trips: [] } : { historyTrips: 0, suggestions: [] });
+  ui.run('connectSSE()');
+  ui.element('tab-suggestions').listeners.click();
+  assert.equal(ui.element('listTab').style.display, 'none');
+  assert.equal(ui.element('historyTab').style.display, 'none');
+  assert.equal(ui.element('suggestionsTab').style.display, 'block');
+  const update = () => ui.element('events').stream.update({ data: JSON.stringify({ state: { items: [], summary: {} } }) });
+  update();
+  assert.equal(ui.calls.filter((c) => c.url === '/api/suggestions').length, 2);
+  ui.element('tab-history').listeners.click();
+  update();
+  assert.equal(ui.calls.filter((c) => c.url === '/api/trips').length, 2);
+  assert.equal(ui.calls.filter((c) => c.url === '/api/suggestions').length, 2);
+});
+
+test('out-of-order suggestion responses cannot restore a stale add button', async () => {
+  const releases = [];
+  const ui = app(() => new Promise((resolve) => releases.push(resolve)));
+  const old = ui.run('loadSuggestions()');
+  const latest = ui.run('loadSuggestions()');
+  releases[1]({ historyTrips: 3, suggestions: [] });
+  await latest;
+  releases[0]({ historyTrips: 3, suggestions: [{ name: 'stale', quantity: 1, unit: 'un' }] });
+  await old;
+  assert.equal(ui.element('suggestionsList').innerHTML, '');
+  await ui.run('addSuggestion(0)');
+  assert.equal(ui.calls.filter((c) => c.url === '/api/items').length, 0);
+});
+
+test('history ignores a stale request after an SSE refresh has finished', async () => {
+  const releases = [];
+  const ui = app(() => new Promise((resolve) => releases.push(resolve)));
+  const old = ui.run('loadHistory()');
+  const latest = ui.run('loadHistory()');
+  releases[1]({ trips: [] });
+  await latest;
+  releases[0]({ trips: [{ finished_by: 'stale', items: [] }] });
+  await old;
+  assert.ok(!ui.element('tripsList').innerHTML.includes('stale'));
+});

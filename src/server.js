@@ -9,9 +9,12 @@ import {
   deleteItem,
   finishTrip,
   getRecentTrips,
+  setListBudget,
+  getShoppingSuggestions,
 } from "./db.js";
 import { parseShoppingItems } from "./alexaParser.js";
 import { verifyAlexaRequest } from "./alexaSecurity.js";
+import { logAlexaDiagnostic } from "./alexaDiagnostics.js";
 import {
   buildLoginUrl,
   handleCallback,
@@ -30,12 +33,29 @@ const app = express();
 const PORT = Number(process.env.PORT || 3000);
 
 app.set("trust proxy", true);
+app.use("/api/alexa", (req, res, next) => {
+  const started = performance.now();
+  logAlexaDiagnostic({ event: "request_received", stage: "transport" });
+  res.on("finish", () => logAlexaDiagnostic({
+    event: "response_sent", stage: "transport", status: res.statusCode,
+    elapsedMs: performance.now() - started,
+  }));
+  next();
+});
 app.use(express.json({
   limit: "256kb",
   verify: (req, _res, buffer) => {
     if (req.path === "/api/alexa") req.rawBody = buffer.toString("utf8");
   },
 }));
+app.use((error, req, res, next) => {
+  if (req.path !== "/api/alexa") return next(error);
+  const tooLarge = error.type === "entity.too.large";
+  const status = tooLarge ? 413 : 400;
+  logAlexaDiagnostic({ event: "request_rejected", stage: "envelope",
+    code: tooLarge ? "ALEXA_BODY_TOO_LARGE" : "ALEXA_JSON_INVALID", status });
+  res.status(status).json({ error: "Invalid Alexa request" });
+});
 
 // Live SSE subscribers
 const clients = new Set();
@@ -124,6 +144,20 @@ app.get("/api/state", requireAuth, (_req, res) => {
   res.json(getListState(1));
 });
 
+app.patch("/api/budget", requireAuth, (req, res) => {
+  try {
+    setListBudget(1, req.body?.budget);
+  } catch {
+    return res.status(400).json({ error: "Informe um orçamento válido ou deixe em branco para remover." });
+  }
+  broadcast({ actor: req.user.name, type: "budget", message: `${req.user.name} atualizou o orçamento` });
+  res.json(getListState(1));
+});
+
+app.get("/api/suggestions", requireAuth, (_req, res) => {
+  res.json(getShoppingSuggestions(1));
+});
+
 app.post("/api/items", requireAuth, (req, res) => {
   const { text, items } = req.body || {};
   let parsed = [];
@@ -207,7 +241,9 @@ app.post("/api/alexa", async (req, res) => {
   let envelope;
   try {
     envelope = await verifyAlexaRequest(req.rawBody, req.headers);
-  } catch {
+  } catch (error) {
+    logAlexaDiagnostic({ event: "request_rejected", stage: error.stage, code: error.code,
+      status: process.env.ALEXA_SKILL_ID ? 400 : 503 });
     console.warn("Rejected Alexa request: signature, timestamp, or Skill ID validation failed");
     return res.status(process.env.ALEXA_SKILL_ID ? 400 : 503).json({
       error: process.env.ALEXA_SKILL_ID ? "Invalid Alexa request" : "Alexa endpoint is not configured",
@@ -215,6 +251,9 @@ app.post("/api/alexa", async (req, res) => {
   }
 
   const request = envelope.request;
+  logAlexaDiagnostic({ event: "request_verified", stage: "handler", requestType: request.type });
+
+  try {
 
   if (request.type === "LaunchRequest") {
     return res.json(
@@ -274,11 +313,15 @@ app.post("/api/alexa", async (req, res) => {
   }
 
   return res.json(alexaResponse("Ok.", true));
+  } catch {
+    logAlexaDiagnostic({ event: "handler_failed", stage: "handler", code: "ALEXA_HANDLER_FAILED", status: 500 });
+    return res.status(500).json({ error: "Alexa request failed" });
+  }
 });
 
 // Serve static PWA
 app.use(express.static(path.join(__dirname, "..", "public")));
 
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Mercado running on :${PORT}`);
+const server = app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Mercado running on :${server.address().port}`);
 });

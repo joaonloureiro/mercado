@@ -11,6 +11,22 @@ LOCAL_DEV_USER="João" SESSION_SECRET="dev-secret-change-me-1234" DATA_DIR="./da
 
 Abra `http://localhost:3000`.
 
+Use Node 22 e `npm ci` para reproduzir as dependências do lockfile. Os testes de integração usam bancos temporários, nunca o banco de produção: `npm test`.
+
+## Histórico, orçamento e reposição
+
+- **Histórico:** abra uma compra para consultar os itens salvos, suas quantidades, preços unitários, subtotais e quem os pegou. Itens sem preço continuam identificados como tal.
+- **Orçamento:** defina o limite da compra em reais na lista ao vivo. O saldo considera os preços informados dos itens no carrinho e é compartilhado via SSE. Um aviso destaca itens sem preço; o saldo não representa o custo completo enquanto houver preços faltando. Limpar o campo remove o limite; finalizar a compra limpa o orçamento para a próxima visita.
+- **Sugestões:** analisa compras finalizadas nos últimos 180 dias, identifica produtos em pelo menos duas datas e estima o intervalo de reposição pela mediana dos intervalos observados. A janela de seis meses permite manter observações de compras bimestrais quando a próxima reposição se aproxima; não é necessário esperar seis meses para começar a usar. Mostra reposições vencidas ou previstas para os próximos 14 dias, sem repetir produtos já na lista. Com pouco histórico, pode não haver sugestões. A previsão não mede estoque nem garante necessidade: cada item só é adicionado por confirmação, com quantidade e unidade da última compra.
+
+O orçamento exige uma migração aditiva e idempotente: uma coluna nullable em `lists`. Antes do deploy, faça backup consistente do SQLite e defina a restauração (incluindo WAL/SHM quando aplicável). As compras antigas e seus snapshots não são reescritos. Para rollback de dados, restaure o backup com o serviço parado; um revert do código não restaura o banco. Nenhuma migração deve ser aplicada em produção apenas para validar a mudança local.
+
+## Diagnóstico temporário da Alexa
+
+Habilite explicitamente `ALEXA_DIAGNOSTICS=true` no ambiente do serviço somente durante a investigação. Os registros estruturados permitem distinguir chegada HTTP, rejeição de JSON/assinatura/timestamp/Skill ID/replay, validação concluída, falha de processamento e resposta HTTP enviada. Registram apenas campos permitidos (etapa, código fixo, status, duração e tipo conhecido de requisição), nunca corpo, cabeçalhos, mensagens arbitrárias de exceções, URLs de certificados, tokens ou identificadores pessoais.
+
+Uma falha no simulador sem registro de chegada indica investigar as camadas anteriores à aplicação (endpoint configurado, TLS, Cloudflare e proxies); não prova sozinha qual delas falhou. Não desative a validação de assinatura para investigar. Depois do teste, remova a variável ou defina `false`. Testes locais de rejeição não substituem um pedido realmente assinado pela Alexa e a confirmação do resultado no app.
+
 ## Segredos para produção no homelab
 
 O Stack Komodo no Beelink exige estes segredos, declarados em `contracts/secrets.toml` no repositório `homelab-beelink` e armazenados somente no arquivo SOPS criptografado usado pelo Komodo:
