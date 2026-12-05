@@ -1,7 +1,7 @@
 {
   "interactionModel": {
     "languageModel": {
-      "invocationName": "despensa",
+      "invocationName": "nossa despensa",
       "intents": [
         {
           "name": "AddItemsIntent",
