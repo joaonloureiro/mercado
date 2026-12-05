@@ -207,35 +207,35 @@ test('parseShoppingItemsWithGemini validates model and sanitizes HTTP and timeou
   );
 });
 
-test('resolveAlexaShoppingItems cascades OpenRouter -> Gemini -> local parser within deadline', async () => {
-  // 1. OpenRouter success skips Gemini and capitalizes names
+test('resolveAlexaShoppingItems cascades Gemini -> OpenRouter -> local parser within deadline', async () => {
+  // 1. Gemini success skips OpenRouter and capitalizes names
   let calls = [];
   let res = await resolveAlexaShoppingItems('2 kg de arroz', {
     openRouterApiKey: 'or-key',
     geminiApiKey: 'gem-key',
     fetchImpl: async url => {
       calls.push(url);
-      return reply([{ name: 'arroz integral', quantity: 2, unit: 'kg' }]);
+      return geminiReply(JSON.stringify({ items: [{ name: 'arroz integral', quantity: 2, unit: 'kg' }] }));
     },
   });
   assert.equal(calls.length, 1);
-  assert.match(calls[0], /openrouter\.ai/);
-  assert.equal(res.source, 'openrouter');
+  assert.match(calls[0], /generativelanguage\.googleapis\.com/);
+  assert.equal(res.source, 'gemini');
   assert.deepEqual(res.items, [{ name: 'Arroz integral', quantity: 2, unit: 'kg' }]);
 
-  // 2. OpenRouter failure falls back to Gemini
+  // 2. Gemini failure falls back to OpenRouter
   calls = [];
   res = await resolveAlexaShoppingItems('2 kg de arroz', {
     openRouterApiKey: 'or-key',
     geminiApiKey: 'gem-key',
     fetchImpl: async url => {
       calls.push(url);
-      if (url.includes('openrouter.ai')) return new Response('err', { status: 500 });
-      return geminiReply(JSON.stringify({ items: [{ name: 'feijão preto', quantity: 1, unit: 'kg' }] }));
+      if (url.includes('googleapis.com')) return new Response('err', { status: 400 });
+      return reply([{ name: 'feijão preto', quantity: 1, unit: 'kg' }]);
     },
   });
   assert.equal(calls.length, 2);
-  assert.equal(res.source, 'gemini');
+  assert.equal(res.source, 'openrouter');
   assert.deepEqual(res.items, [{ name: 'Feijão preto', quantity: 1, unit: 'kg' }]);
 
   // 3. Both AI providers fail -> local parser fallback
@@ -247,11 +247,11 @@ test('resolveAlexaShoppingItems cascades OpenRouter -> Gemini -> local parser wi
   assert.equal(res.source, 'local');
   assert.equal(res.items.length, 2);
 
-  // 4. Missing geminiApiKey skips Gemini directly to local
+  // 4. Missing openRouterApiKey skips OpenRouter directly to local
   calls = [];
   res = await resolveAlexaShoppingItems('arroz e feijão', {
-    openRouterApiKey: 'or-key',
-    geminiApiKey: '',
+    openRouterApiKey: '',
+    geminiApiKey: 'gem-key',
     fetchImpl: async url => {
       calls.push(url);
       return new Response('err', { status: 500 });
@@ -260,7 +260,7 @@ test('resolveAlexaShoppingItems cascades OpenRouter -> Gemini -> local parser wi
   assert.equal(calls.length, 1);
   assert.equal(res.source, 'local');
 
-  // 5. Global deadline skips Gemini when remaining < minFallbackMs
+  // 5. Global deadline skips OpenRouter when remaining < minFallbackMs
   let clock = 0;
   calls = [];
   res = await resolveAlexaShoppingItems('arroz e feijão', {

@@ -3,250 +3,754 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#090d16" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <title>Mercado — Lista ao Vivo</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #334155;
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1b2436;
+      --surface-3: #243047;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #22c55e;
-      --accent-dark: #16a34a;
-      --danger: #ef4444;
-      --border: #334155;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --accent-dark: #059669;
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.12);
+      --danger: #f43f5e;
+      --danger-soft: rgba(244, 63, 94, 0.14);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(16, 185, 129, 0.08), transparent 40%),
+        var(--bg);
       color: var(--text);
-      padding-bottom: 90px;
+      min-height: 100vh;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      -webkit-font-smoothing: antialiased;
     }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Header */
     header {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: rgba(15, 23, 42, 0.96);
-      backdrop-filter: blur(8px);
+      z-index: 30;
+      background: rgba(9, 13, 22, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
     }
-    .top-row {
+
+    .header-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 12px 16px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 12px;
     }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.05rem; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); display: inline-block; }
-    .dot.live { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
-    .total-box { text-align: right; }
-    .total-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .total-val { font-size: 1.45rem; font-weight: 800; color: var(--accent); }
-    .meta-row {
-      margin-top: 6px;
+
+    .brand {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-size: 0.82rem;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #059669);
+      color: #032217;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+      flex-shrink: 0;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 600;
       color: var(--muted);
     }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+      display: inline-block;
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+
+    .dot.live {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .user-pill {
+      color: var(--text);
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+
+    .icon-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+
     .live-banner {
-      margin-top: 8px;
-      background: rgba(34, 197, 94, 0.14);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      color: #bbf7d0;
-      padding: 6px 10px;
-      border-radius: 8px;
+      max-width: 640px;
+      margin: 0 auto 8px;
+      padding: 8px 14px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #a7f3d0;
+      border-radius: 10px;
       font-size: 0.82rem;
+      font-weight: 500;
       display: none;
     }
-    main { max-width: 640px; margin: 0 auto; padding: 14px 14px 24px; }
-    .add-form { display: flex; gap: 8px; margin-bottom: 16px; }
-    .add-form input {
+
+    /* Main Layout */
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px 14px 28px;
+    }
+
+    /* Financial Hero Card */
+    .hero-card {
+      background: linear-gradient(155deg, #162235 0%, #111827 65%, #0e1726 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .hero-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .hero-total {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .hero-balance-box {
+      text-align: right;
+    }
+
+    .hero-balance {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .hero-balance.over-budget {
+      color: var(--danger);
+    }
+
+    .hero-meta {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .counts-chip {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .ghost-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .ghost-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--border-strong);
+    }
+
+    .progress-track {
+      margin-top: 12px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.3s ease, background-color 0.2s ease;
+    }
+
+    .budget-drawer {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .budget-form {
+      display: flex;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .budget-form .field {
       flex: 1;
-      padding: 12px 14px;
-      border-radius: 12px;
+      min-width: 0;
+    }
+
+    .alert-pill {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      line-height: 1.35;
+    }
+
+    .alert-pill:empty { display: none; }
+
+    .alert-warn {
+      background: var(--warning-soft);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      color: #fde68a;
+    }
+
+    .alert-error {
+      background: var(--danger-soft);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      color: #fecdd3;
+    }
+
+    /* Inputs & Buttons */
+    .add-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .add-form input,
+    .field input {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 1rem;
+      font-size: 0.98rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
+
+    .add-form input:focus,
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
     .btn {
       border: none;
-      border-radius: 12px;
-      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      padding: 12px 18px;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       cursor: pointer;
-      color: #052e16;
+      color: #032217;
       background: var(--accent);
+      transition: transform 0.1s, opacity 0.15s, background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
-    .btn:active { opacity: 0.85; }
-    .btn-secondary { background: var(--surface-2); color: var(--text); }
-    .btn-danger { background: var(--danger); color: #fff; }
+
+    .btn:hover { background: #34d399; }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: wait; }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover { background: var(--surface-3); }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-danger:hover { background: #fb7185; }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      border-radius: 10px;
+    }
+
+    /* Section Headers */
     .section-title {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin: 18px 0 8px;
-      font-size: 0.85rem;
+      margin: 20px 2px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.08em;
       color: var(--muted);
     }
+
+    /* Item Cards */
     .item-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 12px 14px;
       margin-bottom: 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
     }
+
+    .item-card:hover {
+      border-color: var(--border-strong);
+      background: #151e30;
+    }
+
+    .item-card:active {
+      transform: scale(0.992);
+    }
+
     .item-card.checked {
-      opacity: 0.78;
-      border-color: rgba(34, 197, 94, 0.35);
+      background: rgba(17, 24, 39, 0.72);
+      border-color: rgba(16, 185, 129, 0.25);
     }
+
+    .check-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: transparent;
+      transition: all 0.15s;
+    }
+
+    .item-card.checked .check-circle {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #032217;
+    }
+
     .item-main { flex: 1; min-width: 0; }
-    .item-name { font-size: 1rem; font-weight: 600; word-break: break-word; }
-    .item-card.checked .item-name { text-decoration: line-through; color: var(--muted); }
-    .item-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
-    .item-price { font-weight: 700; color: var(--accent); font-size: 0.98rem; white-space: nowrap; }
+
+    .item-name {
+      font-size: 0.98rem;
+      font-weight: 600;
+      word-break: break-word;
+      line-height: 1.3;
+    }
+
+    .item-card.checked .item-name {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .item-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .item-price {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 0.96rem;
+      white-space: nowrap;
+    }
+
     .del-btn {
       background: transparent;
       border: none;
       color: var(--muted);
-      font-size: 1.15rem;
-      padding: 4px 6px;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
       cursor: pointer;
+      flex-shrink: 0;
+      transition: color 0.15s, background 0.15s;
     }
-    .tabs {
+
+    .del-btn:hover {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 26px 14px;
+      font-size: 0.9rem;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+
+    .notice {
+      color: var(--muted);
+      font-size: 0.83rem;
+      line-height: 1.45;
+      margin: 6px 0 12px;
+    }
+
+    .notice:empty { display: none; }
+    .error { color: #fda4af; }
+
+    /* History & Suggestions */
+    .history-entry { margin-bottom: 10px; }
+    .history-entry summary { list-style: none; }
+    .history-entry summary::-webkit-details-marker { display: none; }
+    .history-chevron {
+      color: var(--muted);
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+    .history-entry[open] .history-chevron { transform: rotate(90deg); color: var(--accent); }
+    .history-items {
+      padding: 4px 0 6px 14px;
+      border-left: 2px solid var(--border);
+      margin-left: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    .badge-due { background: var(--warning-soft); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.25); }
+    .badge-soon { background: var(--accent-soft); color: #a7f3d0; border: 1px solid rgba(16, 185, 129, 0.25); }
+
+    /* Floating Bottom Navigation */
+    .tabs-wrap {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(15, 23, 42, 0.98);
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-      z-index: 20;
+      z-index: 30;
+      padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+      background: linear-gradient(to top, var(--bg) 60%, transparent);
+      pointer-events: none;
     }
+
+    .tabs {
+      max-width: 616px;
+      margin: 0 auto;
+      background: rgba(17, 24, 39, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 5px;
+      box-shadow: var(--shadow);
+      pointer-events: auto;
+    }
+
     .tab-btn {
       background: transparent;
       border: none;
       color: var(--muted);
       font-weight: 600;
-      font-size: 0.9rem;
-      padding: 8px 14px;
-      border-radius: 10px;
+      font-size: 0.78rem;
+      padding: 8px 6px;
+      border-radius: 13px;
       cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s, color 0.15s;
     }
-    .tab-btn.active { background: var(--surface); color: var(--accent); }
+
+    .tab-btn:hover { color: var(--text); }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Bottom Sheet Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
       display: none;
       align-items: flex-end;
       justify-content: center;
       z-index: 50;
     }
+
     .modal-backdrop.open { display: flex; }
+
     .modal {
       width: 100%;
       max-width: 520px;
       background: var(--surface);
-      border-top-left-radius: 18px;
-      border-top-right-radius: 18px;
-      padding: 18px 16px calc(20px + env(safe-area-inset-bottom));
-      border-top: 1px solid var(--border);
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      padding: 12px 18px calc(22px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border-strong);
+      box-shadow: var(--shadow);
     }
-    .modal h3 { margin: 0 0 12px; font-size: 1.1rem; }
-    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
-    .field input {
-      width: 100%;
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 1.1rem;
+
+    .modal-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      margin: 0 auto 14px;
     }
+
+    .modal h3 { margin: 0 0 14px; font-size: 1.15rem; font-weight: 700; }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
     .subtotal-preview {
       text-align: center;
       font-size: 1rem;
-      margin-bottom: 14px;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      margin-bottom: 16px;
       color: var(--accent);
       font-weight: 700;
     }
+
     .modal-actions { display: flex; gap: 8px; }
     .modal-actions .btn { flex: 1; }
+
+    /* Login Screen */
     .login-screen {
       min-height: 100vh;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 24px;
-      text-align: center;
     }
-    .empty { color: var(--muted); text-align: center; padding: 28px 12px; font-size: 0.92rem; }
-    .notice { color: var(--muted); font-size: 0.85rem; margin: 8px 0 14px; }
-    .error, .over-budget { color: var(--danger); }
-    .history-items { padding-left: 12px; }
-    .history-entry summary::before { content: "▸"; color: var(--muted); }
-    .history-entry[open] summary::before { content: "▾"; }
-    .budget-form { align-items: end; }
-    .budget-form .field { flex: 1; min-width: 0; }
-    .btn:disabled { opacity: 0.55; cursor: wait; }
+
+    .login-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .login-logo {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent), #059669);
+      color: #032217;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.28);
+    }
+
+    .login-card h1 { margin: 0 0 8px; font-size: 1.5rem; letter-spacing: -0.02em; }
+    .login-card p { color: var(--muted); font-size: 0.92rem; line-height: 1.5; margin: 0 0 22px; }
   </style>
 </head>
 <body>
   <div id="loginView" class="login-screen" style="display:none;">
-    <h1>🛒 Mercado</h1>
-    <p style="color:var(--muted); max-width:320px;">Lista de compras compartilhada em tempo real com cálculo no carrinho e integração Alexa.</p>
-    <a href="/auth/login" class="btn" style="text-decoration:none; margin-top:12px;">Entrar com Authentik</a>
+    <div class="login-card">
+      <div class="login-logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+      </div>
+      <h1>Mercado</h1>
+      <p>Lista de compras compartilhada da casa, com total do carrinho ao vivo, orçamento e pedidos por voz na Alexa.</p>
+      <a href="/auth/login" class="btn" style="text-decoration:none; width:100%;">Entrar com Authentik</a>
+    </div>
   </div>
 
   <div id="appView" style="display:none;">
     <header>
-      <div class="top-row">
-        <div class="brand"><span id="liveDot" class="dot"></span> 🛒 Mercado</div>
-        <div class="total-box">
-          <div class="total-label">Total no carrinho</div>
-          <div id="cartTotal" class="total-val">R$ 0,00</div>
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          </div>
+          <span>Mercado</span>
         </div>
-      </div>
-      <div class="meta-row">
-        <span id="counts">0 pegos · 0 faltando</span>
-        <span id="userLabel"></span>
+        <div class="header-right">
+          <span class="pill"><span id="liveDot" class="dot"></span> Ao vivo</span>
+          <span id="userLabel" class="pill user-pill"></span>
+          <button id="logoutBtn" class="icon-btn" type="button" title="Sair">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
       </div>
       <div id="liveBanner" class="live-banner"></div>
     </header>
 
     <main id="listTab">
-      <form id="budgetForm" class="add-form budget-form">
-        <div class="field"><label for="budgetInput">Orçamento (R$)</label>
-          <input id="budgetInput" type="text" inputmode="decimal" placeholder="Sem orçamento" autocomplete="off" aria-describedby="budgetHelp" /></div>
-        <button id="budgetSave" class="btn btn-secondary" type="submit">Salvar</button>
-      </form>
-      <div id="budgetHelp" class="notice">Compartilhado nesta compra. Deixe em branco e salve para remover; finalizar a compra limpa o orçamento.</div>
-      <div id="budgetRemaining" class="notice" aria-live="polite"></div>
-      <div id="unpricedWarning" class="notice" aria-live="polite"></div>
-      <div id="budgetError" class="notice error" role="alert"></div>
+      <section class="hero-card" aria-label="Resumo financeiro da compra">
+        <div class="hero-top">
+          <div>
+            <div class="hero-label">Total no carrinho</div>
+            <div id="cartTotal" class="hero-total tabular">R$ 0,00</div>
+          </div>
+          <div class="hero-balance-box">
+            <div class="hero-label">Orçamento da compra</div>
+            <div id="budgetRemaining" class="hero-balance tabular" aria-live="polite">Sem orçamento definido.</div>
+          </div>
+        </div>
+
+        <div id="budgetProgressWrap" class="progress-track" style="display:none;">
+          <div id="budgetProgressFill" class="progress-fill"></div>
+        </div>
+
+        <div class="hero-meta">
+          <span id="counts" class="counts-chip">0 pegos · 0 faltando</span>
+          <button id="budgetToggleBtn" class="ghost-btn" type="button">Definir orçamento</button>
+        </div>
+
+        <div id="unpricedWarning" class="alert-pill alert-warn" aria-live="polite"></div>
+        <div id="budgetError" class="alert-pill alert-error" role="alert"></div>
+
+        <div id="budgetDrawer" class="budget-drawer" style="display:none;">
+          <form id="budgetForm" class="budget-form">
+            <div class="field">
+              <label for="budgetInput">Limite para esta compra (R$)</label>
+              <input id="budgetInput" type="text" inputmode="decimal" placeholder="Ex: 450,00 (vazio remove)" autocomplete="off" aria-describedby="budgetHelp" />
+            </div>
+            <button id="budgetSave" class="btn btn-secondary" type="submit">Salvar</button>
+          </form>
+          <div id="budgetHelp" class="notice" style="margin-bottom:0;">Compartilhado entre todos da casa. Finalizar a compra limpa o orçamento.</div>
+        </div>
+      </section>
+
       <form id="addForm" class="add-form">
-        <input id="addInput" type="text" placeholder="Ex: arroz, 2 leites, 3 kg batata" autocomplete="off" />
-        <button class="btn" type="submit">+</button>
+        <input id="addInput" type="text" placeholder="Adicionar item… ex: arroz, 2 leites, 3 kg batata" autocomplete="off" />
+        <button class="btn" type="submit" aria-label="Adicionar item">+</button>
       </form>
 
       <div class="section-title">
@@ -256,35 +760,49 @@
 
       <div class="section-title">
         <span>No carrinho</span>
-        <button id="finishBtn" class="btn btn-secondary" style="padding:6px 10px; font-size:0.78rem; display:none;">Finalizar compra</button>
+        <button id="finishBtn" class="btn btn-sm" style="display:none;">Finalizar compra</button>
       </div>
       <div id="checkedList"></div>
     </main>
 
     <main id="historyTab" style="display:none;">
       <div class="section-title"><span>Compras anteriores</span></div>
-      <div id="historyError" class="notice error" role="alert"></div>
+      <div id="historyError" class="alert-pill alert-error" role="alert"></div>
       <div id="tripsList"></div>
     </main>
 
     <main id="suggestionsTab" style="display:none;">
-      <div class="section-title"><span>Sugestões de recompra</span>
-        <button id="refreshSuggestions" class="btn btn-secondary" type="button" style="padding:6px 10px;">Atualizar</button></div>
-      <p class="notice">Baseadas em até 6 meses de histórico e em itens comprados em pelo menos 2 datas, inclusive compras bimestrais. Mostram reposições vencidas ou previstas para os próximos 14 dias. São estimativas, não certezas de que você precisa comprar. Nada é adicionado automaticamente.</p>
+      <div class="section-title">
+        <span>Sugestões de recompra</span>
+        <button id="refreshSuggestions" class="btn btn-secondary btn-sm" type="button">Atualizar</button>
+      </div>
+      <p class="notice">Baseadas em até 6 meses de histórico e itens comprados em pelo menos 2 datas. Nada é adicionado automaticamente.</p>
       <div id="suggestionsStatus" class="notice" aria-live="polite"></div>
-      <div id="suggestionsError" class="notice error" role="alert"></div>
+      <div id="suggestionsError" class="alert-pill alert-error" role="alert"></div>
       <div id="suggestionsList"></div>
     </main>
 
-    <nav class="tabs">
-      <button class="tab-btn active" data-tab="list">Lista ao vivo</button>
-      <button class="tab-btn" data-tab="history">Histórico</button>
-      <button class="tab-btn" data-tab="suggestions">Sugestões</button>
-    </nav>
+    <div class="tabs-wrap">
+      <nav class="tabs" aria-label="Navegação principal">
+        <button class="tab-btn active" data-tab="list" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <span>Lista</span>
+        </button>
+        <button class="tab-btn" data-tab="suggestions" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
+          <span>Sugestões</span>
+        </button>
+        <button class="tab-btn" data-tab="history" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Histórico</span>
+        </button>
+      </nav>
+    </div>
   </div>
 
   <div id="priceModal" class="modal-backdrop">
     <div class="modal">
+      <div class="modal-handle"></div>
       <h3 id="modalTitle">Pegar item</h3>
       <div class="field-grid">
         <div class="field">
@@ -296,7 +814,7 @@
           <input id="modalQty" type="text" inputmode="decimal" value="1" />
         </div>
       </div>
-      <div id="modalSubtotal" class="subtotal-preview">Subtotal: R$ 0,00</div>
+      <div id="modalSubtotal" class="subtotal-preview tabular">Subtotal: R$ 0,00</div>
       <div class="modal-actions">
         <button id="modalCancel" class="btn btn-secondary" type="button">Cancelar</button>
         <button id="modalUncheck" class="btn btn-danger" type="button" style="display:none;">Tirar</button>
@@ -321,6 +839,7 @@
     let suggestionsVersion = 0;
     let suggestionsLoading = false;
     let suggestionAdding = false;
+    let budgetDrawerOpen = false;
 
     function showBanner(msg) {
       if (!msg) return;
@@ -333,29 +852,57 @@
 
     function render(state) {
       currentState = state;
-      document.getElementById("cartTotal").textContent = fmtBRL(state.summary.cartTotal);
+      const summary = state.summary || {};
+      const cartTotal = Number(summary.cartTotal || 0);
+      document.getElementById("cartTotal").textContent = fmtBRL(cartTotal);
       document.getElementById("counts").textContent =
-        `${state.summary.checkedCount} pegos · ${state.summary.pendingCount} faltando`;
+        `${summary.checkedCount || 0} pegos · ${summary.pendingCount || 0} faltando`;
+
       const budgetInput = document.getElementById("budgetInput");
       if (document.activeElement !== budgetInput) {
-        budgetInput.value = state.summary.budget == null ? "" : Number(state.summary.budget).toFixed(2).replace(".", ",");
+        budgetInput.value = summary.budget == null ? "" : Number(summary.budget).toFixed(2).replace(".", ",");
       }
+
       const remaining = document.getElementById("budgetRemaining");
-      remaining.textContent = state.summary.budget == null ? "Sem orçamento definido." :
-        `${state.summary.remainingBudget < 0 ? "Orçamento excedido · saldo" : "Saldo disponível"}: ${fmtBRL(state.summary.remainingBudget)}`;
-      remaining.classList.toggle("over-budget", state.summary.remainingBudget < 0);
-      document.getElementById("unpricedWarning").textContent = state.summary.unpricedCount
-        ? `${state.summary.unpricedCount} item(ns) no carrinho sem preço: o total e o saldo ainda estão incompletos.` : "";
+      const hasBudget = summary.budget != null;
+      remaining.textContent = !hasBudget
+        ? "Sem orçamento definido."
+        : `${summary.remainingBudget < 0 ? "Excedido · saldo" : "Saldo disponível"}: ${fmtBRL(summary.remainingBudget)}`;
+      remaining.classList.toggle("over-budget", Boolean(hasBudget && summary.remainingBudget < 0));
 
-      const pending = state.items.filter((i) => !i.checked);
-      const checked = state.items.filter((i) => i.checked);
+      const toggleBtn = document.getElementById("budgetToggleBtn");
+      toggleBtn.textContent = hasBudget ? "Editar orçamento" : "Definir orçamento";
 
-      document.getElementById("finishBtn").style.display = checked.length ? "inline-block" : "none";
+      const progressWrap = document.getElementById("budgetProgressWrap");
+      const progressFill = document.getElementById("budgetProgressFill");
+      if (hasBudget && summary.budget > 0) {
+        const pct = Math.min(100, Math.max(0, (cartTotal / summary.budget) * 100));
+        progressWrap.style.display = "block";
+        progressFill.style.width = `${pct.toFixed(1)}%`;
+        progressFill.style.background = summary.remainingBudget < 0
+          ? "var(--danger)"
+          : pct >= 80
+            ? "var(--warning)"
+            : "var(--accent)";
+      } else {
+        progressWrap.style.display = "none";
+      }
+
+      document.getElementById("unpricedWarning").textContent = summary.unpricedCount
+        ? `${summary.unpricedCount} item(ns) no carrinho sem preço: o total e o saldo ainda estão incompletos.`
+        : "";
+
+      const items = state.items || [];
+      const pending = items.filter((i) => !i.checked);
+      const checked = items.filter((i) => i.checked);
+
+      document.getElementById("finishBtn").style.display = checked.length ? "inline-flex" : "none";
 
       const pEl = document.getElementById("pendingList");
       pEl.innerHTML = pending.length
         ? pending.map((item) => `
           <div class="item-card" data-id="${item.id}">
+            <span class="check-circle" aria-hidden="true"></span>
             <div class="item-main">
               <div class="item-name">${escapeHtml(item.name)}</div>
               <div class="item-sub">
@@ -363,7 +910,9 @@
                 ${item.suggested_price ? ` · último: ${fmtBRL(item.suggested_price)}` : ""}
               </div>
             </div>
-            <button class="del-btn" data-del="${item.id}" title="Remover">✕</button>
+            <button class="del-btn" data-del="${item.id}" title="Remover" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </button>
           </div>
         `).join("")
         : '<div class="empty">Nenhum item pendente. Adicione acima ou peça para a Alexa!</div>';
@@ -374,6 +923,9 @@
             const sub = typeof item.unit_price === "number" ? item.unit_price * item.quantity : null;
             return `
               <div class="item-card checked" data-id="${item.id}">
+                <span class="check-circle" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
                 <div class="item-main">
                   <div class="item-name">${escapeHtml(item.name)}</div>
                   <div class="item-sub">
@@ -382,7 +934,7 @@
                     ${item.checked_by ? ` · pego por ${escapeHtml(item.checked_by)}` : ""}
                   </div>
                 </div>
-                <div class="item-price">${sub !== null ? fmtBRL(sub) : "—"}</div>
+                <div class="item-price tabular">${sub !== null ? fmtBRL(sub) : "—"}</div>
               </div>
             `;
           }).join("")
@@ -399,7 +951,7 @@
       const initialPrice = item.unit_price ?? item.suggested_price ?? "";
       document.getElementById("modalPrice").value = initialPrice !== "" ? String(initialPrice).replace(".", ",") : "";
       document.getElementById("modalQty").value = String(item.quantity).replace(".", ",");
-      document.getElementById("modalUncheck").style.display = item.checked ? "block" : "none";
+      document.getElementById("modalUncheck").style.display = item.checked ? "inline-flex" : "none";
       document.getElementById("modalConfirm").textContent = item.checked ? "Salvar preço" : "Colocar no carrinho";
       updateSubtotalPreview();
       document.getElementById("priceModal").classList.add("open");
@@ -416,6 +968,17 @@
       const q = parseNum(document.getElementById("modalQty").value) || 1;
       document.getElementById("modalSubtotal").textContent = `Subtotal: ${fmtBRL(p * q)}`;
     }
+
+    document.getElementById("budgetToggleBtn").addEventListener("click", () => {
+      budgetDrawerOpen = !budgetDrawerOpen;
+      document.getElementById("budgetDrawer").style.display = budgetDrawerOpen ? "block" : "none";
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      try { await fetch("/auth/logout", { method: "POST" }); } catch {}
+      document.getElementById("appView").style.display = "none";
+      document.getElementById("loginView").style.display = "flex";
+    });
 
     document.getElementById("modalPrice").addEventListener("input", updateSubtotalPreview);
     document.getElementById("modalQty").addEventListener("input", updateSubtotalPreview);
@@ -506,6 +1069,8 @@
         });
         if (result.summary) render(result);
         else if (result.state) render(result.state);
+        budgetDrawerOpen = false;
+        document.getElementById("budgetDrawer").style.display = "none";
         showBanner("Orçamento salvo.");
       } catch (err) { error.textContent = err.message; }
       finally { button.disabled = false; }
@@ -516,32 +1081,33 @@
       const error = document.getElementById("historyError");
       error.textContent = "";
       try {
-      const { trips } = await requestJSON("/api/trips");
-      if (version !== historyVersion) return;
-      const el = document.getElementById("tripsList");
-      el.innerHTML = trips.length
-        ? trips.map((t) => `
-          <details class="history-entry">
-          <summary class="item-card">
-            <div class="item-main">
-              <div class="item-name">${formatDate(t.finished_at)} · ${escapeHtml(t.items_count)} itens</div>
-              <div class="item-sub">Finalizada por ${escapeHtml(t.finished_by)}</div>
-            </div>
-            <div class="item-price">${fmtBRL(t.total)}</div>
-          </summary>
-          <div class="history-items">${(t.items || []).map((item) => `
-            <div class="item-card" style="cursor:default;">
-              <div class="item-main">
-                <div class="item-name">${escapeHtml(item.name)}</div>
-                <div class="item-sub">${escapeHtml(item.quantity)} ${escapeHtml(item.unit)}
-                  · unitário: ${typeof item.unit_price === "number" ? fmtBRL(item.unit_price) : "sem preço"}
-                  ${item.checked_by ? ` · pego por ${escapeHtml(item.checked_by)}` : ""}</div>
-              </div>
-              <div class="item-price">${typeof item.subtotal === "number" ? fmtBRL(item.subtotal) : typeof item.unit_price === "number" ? fmtBRL(item.unit_price * Number(item.quantity)) : "—"}</div>
-            </div>`).join("") || '<div class="empty">Sem detalhes nesta compra.</div>'}</div>
-          </details>
-        `).join("")
-        : '<div class="empty">Nenhuma compra finalizada ainda.</div>';
+        const { trips } = await requestJSON("/api/trips");
+        if (version !== historyVersion) return;
+        const el = document.getElementById("tripsList");
+        el.innerHTML = trips.length
+          ? trips.map((t) => `
+            <details class="history-entry">
+              <summary class="item-card">
+                <svg class="history-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                <div class="item-main">
+                  <div class="item-name">${formatDate(t.finished_at)} · ${escapeHtml(t.items_count)} itens</div>
+                  <div class="item-sub">Finalizada por ${escapeHtml(t.finished_by)}</div>
+                </div>
+                <div class="item-price tabular">${fmtBRL(t.total)}</div>
+              </summary>
+              <div class="history-items">${(t.items || []).map((item) => `
+                <div class="item-card" style="cursor:default;">
+                  <div class="item-main">
+                    <div class="item-name">${escapeHtml(item.name)}</div>
+                    <div class="item-sub">${escapeHtml(item.quantity)} ${escapeHtml(item.unit)}
+                      · unitário: ${typeof item.unit_price === "number" ? fmtBRL(item.unit_price) : "sem preço"}
+                      ${item.checked_by ? ` · pego por ${escapeHtml(item.checked_by)}` : ""}</div>
+                  </div>
+                  <div class="item-price tabular">${typeof item.subtotal === "number" ? fmtBRL(item.subtotal) : typeof item.unit_price === "number" ? fmtBRL(item.unit_price * Number(item.quantity)) : "—"}</div>
+                </div>`).join("") || '<div class="empty">Sem detalhes nesta compra.</div>'}</div>
+            </details>
+          `).join("")
+          : '<div class="empty">Nenhuma compra finalizada ainda.</div>';
       } catch (err) { if (version === historyVersion) error.textContent = err.message; }
     }
 
@@ -556,13 +1122,15 @@
         <div class="item-card" style="cursor:default;">
           <div class="item-main">
             <div class="item-name">${escapeHtml(item.name)}</div>
-            <div class="item-sub">${escapeHtml(item.quantity)} ${escapeHtml(item.unit)} · ${escapeHtml(item.purchaseCount)} compras
-              · última: ${formatDate(item.lastPurchasedAt)}</div>
-            <div class="item-sub">Intervalo estimado: ${escapeHtml(item.intervalDays)} dias
-              · ${item.due ? "Pode estar na hora de repor" : "Próxima estimativa"}: ${formatDate(item.dueAt)}
-              ${typeof item.estimatedUnitPrice === "number" ? ` · preço estimado: ${fmtBRL(item.estimatedUnitPrice)}` : " · sem preço estimado"}</div>
+            <div class="item-sub">
+              <span class="badge ${item.due ? "badge-due" : "badge-soon"}">${item.due ? "Hora de repor" : "Previsto"}</span>
+              ${escapeHtml(item.quantity)} ${escapeHtml(item.unit)} · ${escapeHtml(item.purchaseCount)} compras · última: ${formatDate(item.lastPurchasedAt)}
+            </div>
+            <div class="item-sub">Intervalo: ${escapeHtml(item.intervalDays)} dias
+              · ${item.due ? "Vencido em" : "Previsto para"}: ${formatDate(item.dueAt)}
+              ${typeof item.estimatedUnitPrice === "number" ? ` · est.: ${fmtBRL(item.estimatedUnitPrice)}` : " · sem preço"}</div>
           </div>
-          <button class="btn btn-secondary" type="button" data-suggestion="${index}" ${suggestionAdding || suggestionsLoading ? "disabled" : ""}>Adicionar</button>
+          <button class="btn btn-secondary btn-sm" type="button" data-suggestion="${index}" ${suggestionAdding || suggestionsLoading ? "disabled" : ""}>+ Adicionar</button>
         </div>`).join("");
     }
 
@@ -601,7 +1169,6 @@
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ items: [{ name, quantity, unit }] }),
         });
-        // Invalidate the old button immediately, even if refreshing subsequently fails.
         suggestions = [];
         showBanner("Item adicionado à lista.");
         await loadSuggestions();

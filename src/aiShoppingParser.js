@@ -158,21 +158,6 @@ export async function resolveAlexaShoppingItems(rawText, {
   }
   const deadline = now() + totalTimeoutMs;
 
-  const openRouterRemaining = deadline - now();
-  if (typeof openRouterApiKey === 'string' && openRouterApiKey.trim() && openRouterRemaining >= minFallbackMs) {
-    try {
-      const items = await parseShoppingItemsWithAI(rawText, {
-        apiKey: openRouterApiKey,
-        model: openRouterModel,
-        fetchImpl,
-        timeoutMs: Math.min(providerTimeoutMs, openRouterRemaining),
-      });
-      return { items: capitalizeItems(items), source: 'openrouter' };
-    } catch {
-      // Fall through to secondary provider or local parser.
-    }
-  }
-
   const geminiRemaining = deadline - now();
   if (typeof geminiApiKey === 'string' && geminiApiKey.trim() && geminiRemaining >= minFallbackMs) {
     try {
@@ -183,6 +168,21 @@ export async function resolveAlexaShoppingItems(rawText, {
         timeoutMs: Math.min(providerTimeoutMs, geminiRemaining),
       });
       return { items: capitalizeItems(items), source: 'gemini' };
+    } catch {
+      // Fall through to secondary provider or local parser.
+    }
+  }
+
+  const openRouterRemaining = deadline - now();
+  if (typeof openRouterApiKey === 'string' && openRouterApiKey.trim() && openRouterRemaining >= minFallbackMs) {
+    try {
+      const items = await parseShoppingItemsWithAI(rawText, {
+        apiKey: openRouterApiKey,
+        model: openRouterModel,
+        fetchImpl,
+        timeoutMs: Math.min(providerTimeoutMs, openRouterRemaining),
+      });
+      return { items: capitalizeItems(items), source: 'openrouter' };
     } catch {
       // Fall through to local parser.
     }
