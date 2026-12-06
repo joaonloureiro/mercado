@@ -3,196 +3,117 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#090d16" />
+  <meta name="theme-color" content="#0e1013" />
   <link rel="icon" type="image/svg+xml" href="/logo.svg" />
   <link rel="apple-touch-icon" href="/logo.svg" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <title>Mercado — Lista ao Vivo</title>
   <style>
     :root {
-      --bg: #090d16;
-      --surface: #111827;
-      --surface-2: #1b2436;
-      --surface-3: #243047;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #10b981;
-      --accent-soft: rgba(16, 185, 129, 0.14);
-      --accent-dark: #059669;
-      --warning: #f59e0b;
-      --warning-soft: rgba(245, 158, 11, 0.12);
-      --danger: #f43f5e;
-      --danger-soft: rgba(244, 63, 94, 0.14);
+      --bg: #0e1013;
+      --surface: #16191f;
+      --surface-2: #1e222a;
+      --surface-3: #262b35;
+      --sep: rgba(255, 255, 255, 0.055);
       --border: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.14);
-      --radius: 16px;
-      --radius-sm: 12px;
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #10b981;
+      --accent-ink: #032217;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --warn: #fbbf24;
+      --warn-soft: rgba(245, 158, 11, 0.15);
+      --danger: #fda4af;
+      --danger-bg: #f43f5e;
+      --danger-soft: rgba(244, 63, 94, 0.18);
+      --header-bg: rgba(14, 16, 19, 0.90);
+      --nav-bg: rgba(22, 25, 31, 0.96);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    }
+
+    html[data-theme="light"] {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --surface-2: #f1efe9;
+      --surface-3: #e7e4dc;
+      --sep: rgba(20, 23, 26, 0.06);
+      --border: rgba(20, 23, 26, 0.08);
+      --border-strong: rgba(20, 23, 26, 0.16);
+      --text: #14171a;
+      --muted: #5c6670;
+      --accent: #15803d;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(21, 128, 61, 0.11);
+      --warn: #b45309;
+      --warn-soft: rgba(217, 119, 6, 0.13);
+      --danger: #be123c;
+      --danger-bg: #e11d48;
+      --danger-soft: rgba(225, 29, 72, 0.12);
+      --header-bg: rgba(250, 249, 246, 0.92);
+      --nav-bg: rgba(255, 255, 255, 0.96);
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.10);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-    body {
+    html, body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(circle at top right, rgba(16, 185, 129, 0.08), transparent 40%),
-        var(--bg);
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
-      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
 
     .tabular { font-variant-numeric: tabular-nums; }
 
-    /* Header */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(9, 13, 22, 0.85);
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      max-width: 640px;
+      margin: 0 auto;
+      position: relative;
+      background: var(--bg);
+    }
+
+    /* Minimal Top Header */
+    .app-header {
+      flex-shrink: 0;
+      z-index: 20;
+      background: var(--header-bg);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
     }
 
     .header-inner {
-      max-width: 640px;
-      margin: 0 auto;
-      padding: 12px 16px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       font-weight: 800;
-      font-size: 1.05rem;
+      font-size: 1rem;
       letter-spacing: -0.02em;
     }
 
     .brand-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
       display: block;
-      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
       flex-shrink: 0;
-    }
-
-    .login-logo-img {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 16px;
-      border-radius: 18px;
-      display: block;
-      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.25);
-    }
-
-    .section-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .bulk-bar {
-      background: var(--surface-2);
-      border: 1px solid var(--border-strong);
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .bulk-count {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .bulk-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .item-card.postponed {
-      opacity: 0.85;
-      border-style: dashed;
-    }
-
-    .item-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-    .act-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: color 0.15s, background 0.15s;
-    }
-
-    .act-btn:hover {
-      color: var(--warning);
-      background: var(--warning-soft);
-    }
-
-    .history-footer {
-      display: flex;
-      justify-content: flex-end;
-      margin-top: 6px;
-      margin-bottom: 6px;
-    }
-
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), #059669);
-      color: #032217;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
-      flex-shrink: 0;
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--muted);
     }
 
     .dot {
@@ -209,327 +130,146 @@
       box-shadow: 0 0 8px var(--accent);
     }
 
-    .user-pill {
-      color: var(--text);
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .user-chip {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
       max-width: 120px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    .icon-btn {
-      background: var(--surface);
+    .circle-btn {
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      color: var(--muted);
-      width: 32px;
-      height: 32px;
+      color: var(--text);
+      width: 34px;
+      height: 34px;
       border-radius: 999px;
       display: grid;
       place-items: center;
       cursor: pointer;
-      transition: color 0.15s, border-color 0.15s, background 0.15s;
-    }
-
-    .icon-btn:hover {
-      color: var(--text);
-      border-color: var(--border-strong);
-      background: var(--surface-2);
-    }
-
-    .live-banner {
-      max-width: 640px;
-      margin: 0 auto 8px;
-      padding: 8px 14px;
-      background: var(--accent-soft);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      color: #a7f3d0;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      font-weight: 500;
-      display: none;
-    }
-
-    /* Main Layout */
-    main {
-      max-width: 640px;
-      margin: 0 auto;
-      padding: 16px 14px 28px;
-    }
-
-    /* Financial Hero Card */
-    .hero-card {
-      background: linear-gradient(155deg, #162235 0%, #111827 65%, #0e1726 100%);
-      border: 1px solid var(--border-strong);
-      border-radius: 20px;
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow);
-    }
-
-    .hero-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-    }
-
-    .hero-label {
-      font-size: 0.74rem;
+      font-size: 1rem;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .hero-total {
-      font-size: 2rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      color: var(--text);
-      line-height: 1.1;
-    }
-
-    .hero-balance-box {
-      text-align: right;
-    }
-
-    .hero-balance {
-      font-size: 0.96rem;
-      font-weight: 700;
-      color: var(--accent);
-    }
-
-    .hero-balance.over-budget {
-      color: var(--danger);
-    }
-
-    .hero-meta {
-      margin-top: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .counts-chip {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--muted);
-      background: rgba(255, 255, 255, 0.05);
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-    }
-
-    .ghost-btn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 5px 11px;
-      border-radius: 999px;
-      cursor: pointer;
+      flex-shrink: 0;
       transition: background 0.15s, border-color 0.15s;
     }
 
-    .ghost-btn:hover {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: var(--border-strong);
-    }
+    .circle-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
 
-    .progress-track {
-      margin-top: 12px;
-      height: 7px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: var(--accent);
-      transition: width 0.3s ease, background-color 0.2s ease;
-    }
-
-    .budget-drawer {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-    }
-
-    .budget-form {
-      display: flex;
-      gap: 8px;
-      align-items: end;
-    }
-
-    .budget-form .field {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .alert-pill {
-      margin-top: 10px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 0.8rem;
-      font-weight: 500;
-      line-height: 1.35;
-    }
-
-    .alert-pill:empty { display: none; }
-
-    .alert-warn {
-      background: var(--warning-soft);
-      border: 1px solid rgba(245, 158, 11, 0.28);
-      color: #fde68a;
-    }
-
-    .alert-error {
-      background: var(--danger-soft);
-      border: 1px solid rgba(244, 63, 94, 0.3);
-      color: #fecdd3;
-    }
-
-    /* Inputs & Buttons */
-    .add-form {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-
-    .add-form input,
-    .field input {
-      width: 100%;
-      padding: 13px 15px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
+    .live-banner {
+      position: absolute;
+      top: 56px;
+      left: 12px;
+      right: 12px;
+      z-index: 40;
+      padding: 9px 14px;
       background: var(--surface);
+      border: 1px solid var(--border-strong);
       color: var(--text);
-      font-size: 0.98rem;
-      outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-
-    .add-form input:focus,
-    .field input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
-    }
-
-    .field label {
-      display: block;
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
-
-    .btn {
-      border: none;
-      border-radius: var(--radius-sm);
-      padding: 12px 18px;
-      font-weight: 700;
-      font-size: 0.94rem;
-      cursor: pointer;
-      color: #032217;
-      background: var(--accent);
-      transition: transform 0.1s, opacity 0.15s, background 0.15s;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .btn:hover { background: #34d399; }
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.55; cursor: wait; }
-
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-secondary:hover { background: var(--surface-3); }
-
-    .btn-danger {
-      background: var(--danger);
-      color: #fff;
-    }
-
-    .btn-danger:hover { background: #fb7185; }
-
-    .btn-sm {
-      padding: 7px 12px;
+      border-radius: 14px;
       font-size: 0.8rem;
-      border-radius: 10px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      display: none;
     }
 
-    /* Section Headers */
+    /* Scrollable Main Area */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 14px 20px;
+    }
+
     .section-title {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin: 20px 2px 10px;
-      font-size: 0.76rem;
+      margin: 14px 4px 8px;
+      font-size: 0.74rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--muted);
     }
 
-    /* Item Cards */
-    .item-card {
+    .section-title:first-child { margin-top: 2px; }
+
+    /* Grouped List Surfaces (Subtle dividers, zero harsh white lines) */
+    .list-group {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 8px;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .list-group > * + * {
+      border-top: 1px solid var(--sep);
+    }
+
+    /* Swipe-Left Item Rows */
+    .swipe-wrap {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .swipe-actions {
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 174px;
+      display: flex;
+      align-items: stretch;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .swipe-act {
+      flex: 1;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .swipe-act-price { background: var(--surface-2); color: var(--text); }
+    .swipe-act-postpone { background: var(--warn-soft); color: var(--warn); }
+    .swipe-act-del { background: var(--danger-soft); color: var(--danger); }
+
+    .swipe-fg.item-card {
+      position: relative;
+      z-index: 2;
+      background: var(--surface);
+      padding: 11px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 11px;
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+      user-select: none;
+      touch-action: pan-y;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s;
     }
 
-    .item-card:hover {
-      border-color: var(--border-strong);
-      background: #151e30;
-      transform: scale(1.01);
-    }
-
-    .item-card:active {
-      transform: scale(0.992);
-    }
-
-    .item-card.checked {
-      background: rgba(17, 24, 39, 0.72);
-      border-color: rgba(16, 185, 129, 0.25);
-    }
+    .swipe-fg.item-card.dragging { transition: none; }
+    .swipe-fg.item-card:hover { background: var(--surface-2); }
 
     .item-card.selected,
     .item-card.selected:hover {
-      border-color: var(--accent);
-      background: rgba(16, 185, 129, 0.14);
-      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35);
-    }
-
-    .item-card.selected:hover {
-      background: rgba(16, 185, 129, 0.18);
-      transform: scale(1.01);
-    }
-
-    .item-card.selected .check-circle {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #032217;
+      background: var(--accent-soft);
     }
 
     .check-circle {
@@ -537,23 +277,27 @@
       height: 22px;
       border-radius: 50%;
       border: 2px solid var(--border-strong);
+      background: transparent;
       display: grid;
       place-items: center;
       flex-shrink: 0;
       color: transparent;
+      padding: 0;
+      cursor: pointer;
       transition: all 0.15s;
     }
 
-    .item-card.checked .check-circle {
+    .item-card.checked .check-circle,
+    .item-card.selected .check-circle {
       background: var(--accent);
       border-color: var(--accent);
-      color: #032217;
+      color: var(--accent-ink);
     }
 
     .item-main { flex: 1; min-width: 0; }
 
     .item-name {
-      font-size: 0.98rem;
+      font-size: 0.92rem;
       font-weight: 600;
       word-break: break-word;
       line-height: 1.3;
@@ -565,71 +309,461 @@
     }
 
     .item-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .item-hint {
       font-size: 0.78rem;
       color: var(--muted);
-      margin-top: 3px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .item-price {
       font-weight: 700;
       color: var(--accent);
-      font-size: 0.96rem;
+      font-size: 0.88rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .unpriced-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Collapsible Trays (No carrinho / Próxima compra) */
+    .tray-box {
+      margin-top: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .tray-toggle {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .tray-toggle.muted-title { color: var(--muted); font-weight: 600; }
+
+    .tray-body {
+      border-top: 1px solid var(--sep);
+    }
+
+    .tray-body > * + * {
+      border-top: 1px solid var(--sep);
+    }
+
+    .postponed-row {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Bulk Selection Bar */
+    .bulk-bar {
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bulk-count { font-size: 0.8rem; font-weight: 700; }
+    .bulk-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    /* Unified Bottom Thumb Dock */
+    .thumb-dock {
+      flex-shrink: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.14);
+      z-index: 25;
+    }
+
+    .progress-track {
+      height: 3px;
+      width: 100%;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.28s ease, background-color 0.2s ease;
+    }
+
+    .dock-inner {
+      padding: 10px 14px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dock-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dock-totals {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .dock-total-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      margin: 0;
+      color: var(--text);
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .dock-budget-link {
+      background: transparent;
+      border: none;
+      padding: 0;
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+    }
+
+    .dock-budget-link.over-budget { color: var(--danger); }
+
+    .dock-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .unpriced-banner {
+      width: 100%;
+      text-align: left;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: none;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .unpriced-banner:empty { display: none; }
+
+    /* Quick Add & Direct-to-Cart inside Dock */
+    .direct-drawer {
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .direct-drawer.open { display: flex; }
+
+    .direct-drawer input.price-in {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .stepper button {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 7px 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .stepper input {
+      width: 38px;
+      text-align: center;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .direct-preview {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent);
       white-space: nowrap;
     }
 
-    .del-btn {
+    .add-form {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .add-input-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 4px 6px 4px 12px;
+    }
+
+    .add-input-wrap:focus-within {
+      border-color: var(--accent);
+    }
+
+    .add-input-wrap input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 0.9rem;
+      padding: 6px 0;
+      outline: none;
+    }
+
+    .cart-mode-btn {
       background: transparent;
       border: none;
       color: var(--muted);
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      display: grid;
-      place-items: center;
+      padding: 5px 8px;
+      border-radius: 10px;
+      font-size: 0.86rem;
       cursor: pointer;
       flex-shrink: 0;
-      transition: color 0.15s, background 0.15s;
+      transition: background 0.15s, color 0.15s;
     }
 
-    .del-btn:hover {
-      color: var(--danger);
+    .cart-mode-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 13px;
+      padding: 10px 15px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      color: var(--accent-ink);
+      background: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: wait; }
+
+    .btn-pill { border-radius: 999px; padding: 7px 14px; font-size: 0.78rem; }
+    .btn-sm { padding: 7px 11px; font-size: 0.78rem; border-radius: 10px; }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
       background: var(--danger-soft);
+      color: var(--danger);
     }
 
+    .ghost-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    /* Bottom Navigation */
+    .tabs-nav {
+      flex-shrink: 0;
+      background: var(--nav-bg);
+      border-top: 1px solid var(--border);
+      padding: 6px 12px calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .tabs {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.75rem;
+      padding: 7px 6px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-family: inherit;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Empty, Notices & Alerts */
     .empty {
       color: var(--muted);
       text-align: center;
-      padding: 26px 14px;
-      font-size: 0.9rem;
-      background: rgba(255, 255, 255, 0.02);
+      padding: 24px 14px;
+      font-size: 0.85rem;
       border: 1px dashed var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
     }
 
     .notice {
       color: var(--muted);
-      font-size: 0.83rem;
-      line-height: 1.45;
-      margin: 6px 0 12px;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      margin: 4px 0 8px;
     }
 
     .notice:empty { display: none; }
-    .error { color: #fda4af; }
+    .error { color: var(--danger); font-weight: 600; }
+
+    .alert-pill {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .alert-pill:empty { display: none; }
+    .alert-error { background: var(--danger-soft); color: var(--danger); }
 
     /* History & Suggestions */
-    .history-entry { margin-bottom: 10px; }
-    .history-entry summary { list-style: none; }
-    .history-entry summary::-webkit-details-marker { display: none; }
-    .history-chevron {
-      color: var(--muted);
-      transition: transform 0.2s;
-      flex-shrink: 0;
+    .history-entry {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 10px;
+      overflow: hidden;
     }
+
+    .history-entry summary {
+      list-style: none;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .history-entry summary::-webkit-details-marker { display: none; }
+    .history-chevron { color: var(--muted); transition: transform 0.2s; flex-shrink: 0; }
     .history-entry[open] .history-chevron { transform: rotate(90deg); color: var(--accent); }
+
     .history-items {
-      padding: 4px 0 6px 14px;
-      border-left: 2px solid var(--border);
-      margin-left: 10px;
+      border-top: 1px solid var(--sep);
+      background: var(--surface-2);
+    }
+
+    .history-items > * + * { border-top: 1px solid var(--sep); }
+
+    .history-row {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .history-footer {
+      padding: 8px 14px;
+      display: flex;
+      justify-content: flex-end;
     }
 
     .badge {
@@ -641,70 +775,19 @@
       margin-right: 4px;
     }
 
-    .badge-due { background: var(--warning-soft); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.25); }
-    .badge-soon { background: var(--accent-soft); color: #a7f3d0; border: 1px solid rgba(16, 185, 129, 0.25); }
+    .badge-due { background: var(--warn-soft); color: var(--warn); }
+    .badge-soon { background: var(--accent-soft); color: var(--accent); }
 
-    /* Floating Bottom Navigation */
-    .tabs-wrap {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 30;
-      padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
-      background: linear-gradient(to top, var(--bg) 60%, transparent);
-      pointer-events: none;
-    }
-
-    .tabs {
-      max-width: 616px;
-      margin: 0 auto;
-      background: rgba(17, 24, 39, 0.94);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border-strong);
-      border-radius: 18px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      padding: 5px;
-      box-shadow: var(--shadow);
-      pointer-events: auto;
-    }
-
-    .tab-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 0.78rem;
-      padding: 8px 6px;
-      border-radius: 13px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    .tab-btn:hover { color: var(--text); }
-
-    .tab-btn.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    /* Bottom Sheet Modal */
+    /* Bottom Sheet Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.65);
       backdrop-filter: blur(4px);
       display: none;
       align-items: flex-end;
       justify-content: center;
-      z-index: 50;
+      z-index: 60;
     }
 
     .modal-backdrop.open { display: flex; }
@@ -712,9 +795,11 @@
     .modal {
       width: 100%;
       max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
       background: var(--surface);
-      border-top-left-radius: 22px;
-      border-top-right-radius: 22px;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
       padding: 12px 18px calc(22px + env(safe-area-inset-bottom));
       border-top: 1px solid var(--border-strong);
       box-shadow: var(--shadow);
@@ -725,32 +810,207 @@
       height: 4px;
       border-radius: 999px;
       background: var(--border-strong);
-      margin: 0 auto 14px;
+      margin: 0 auto 12px;
     }
 
-    .modal h3 { margin: 0 0 14px; font-size: 1.15rem; font-weight: 700; }
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-head h3 { margin: 0; font-size: 1.08rem; font-weight: 800; }
+
+    .field label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .field input:focus { border-color: var(--accent); }
 
     .field-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr auto;
       gap: 10px;
-      margin-bottom: 14px;
+      align-items: end;
+      margin-bottom: 10px;
     }
+
+    .delta-badge {
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .delta-badge.show { display: block; }
+    .delta-cheaper { background: var(--accent-soft); color: var(--accent); }
+    .delta-pricier { background: var(--warn-soft); color: var(--warn); }
+    .delta-same { background: var(--surface-2); color: var(--muted); }
 
     .subtotal-preview {
       text-align: center;
-      font-size: 1rem;
-      padding: 10px;
+      font-size: 0.9rem;
+      padding: 9px;
       border-radius: 12px;
       background: var(--accent-soft);
-      border: 1px solid rgba(16, 185, 129, 0.25);
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       color: var(--accent);
       font-weight: 700;
     }
 
-    .modal-actions { display: flex; gap: 8px; }
-    .modal-actions .btn { flex: 1; }
+    .modal-secondary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--sep);
+    }
+
+    /* Checkout Triage */
+    .triage-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .triage-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+
+    .triage-row + .triage-row { margin-top: 7px; }
+
+    .triage-choices {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .triage-choice-btn {
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .triage-choice-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .triage-per-item {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--sep);
+      max-height: 160px;
+      overflow-y: auto;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .triage-per-item.open { display: flex; }
+
+    .triage-item-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+
+    .seg-mini {
+      display: inline-flex;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .seg-mini button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 7px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .seg-mini button.active-keep { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+    .seg-mini button.active-postpone { background: var(--warn-soft); color: var(--warn); font-weight: 700; }
+    .seg-mini button.active-delete { background: var(--danger-soft); color: var(--danger); font-weight: 700; }
+
+    /* Overflow Sheet rows */
+    .sheet-action {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      margin-bottom: 8px;
+      font-family: inherit;
+    }
+
+    .sheet-action.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: transparent;
+    }
+
+    .budget-form {
+      display: flex;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .budget-form .field { flex: 1; min-width: 0; }
 
     /* Login Screen */
     .login-screen {
@@ -772,20 +1032,16 @@
       box-shadow: var(--shadow);
     }
 
-    .login-logo {
-      width: 56px;
-      height: 56px;
+    .login-logo-img {
+      width: 64px;
+      height: 64px;
       margin: 0 auto 16px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, var(--accent), #059669);
-      color: #032217;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.28);
+      border-radius: 18px;
+      display: block;
     }
 
     .login-card h1 { margin: 0 0 8px; font-size: 1.5rem; letter-spacing: -0.02em; }
-    .login-card p { color: var(--muted); font-size: 0.92rem; line-height: 1.5; margin: 0 0 22px; }
+    .login-card p { color: var(--muted); font-size: 0.9rem; line-height: 1.5; margin: 0 0 22px; }
   </style>
 </head>
 <body>
@@ -799,167 +1055,270 @@
   </div>
 
   <div id="appView" style="display:none;">
-    <header>
-      <div class="header-inner">
-        <div class="brand">
-          <img src="/logo.svg" alt="Mercado" class="brand-logo" />
-          <span>Mercado</span>
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="header-inner">
+          <div class="brand">
+            <img src="/logo.svg" alt="Mercado" class="brand-logo" />
+            <span>Mercado</span>
+            <span id="liveDot" class="dot" title="Sincronização ao vivo"></span>
+          </div>
+          <div class="header-right">
+            <span id="userLabel" class="user-chip"></span>
+            <button id="headerOverflowBtn" class="circle-btn" type="button" title="Opções" style="display:none;">⋯</button>
+          </div>
         </div>
-        <div class="header-right">
-          <span class="pill"><span id="liveDot" class="dot"></span> Ao vivo</span>
-          <span id="userLabel" class="pill user-pill"></span>
-          <button id="logoutBtn" class="icon-btn" type="button" title="Sair">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-          </button>
-        </div>
-      </div>
+      </header>
       <div id="liveBanner" class="live-banner"></div>
-    </header>
 
-    <main id="listTab">
-      <section class="hero-card" aria-label="Resumo financeiro da compra">
-        <div class="hero-top">
-          <div>
-            <div class="hero-label">Total no carrinho</div>
-            <div id="cartTotal" class="hero-total tabular">R$ 0,00</div>
-          </div>
-          <div class="hero-balance-box">
-            <div class="hero-label">Orçamento da compra</div>
-            <div id="budgetRemaining" class="hero-balance tabular" aria-live="polite">Sem orçamento definido.</div>
+      <main id="listTab">
+        <div id="directCartError" class="notice error" role="alert" aria-live="polite"></div>
+        <div id="itemActionError" class="notice error" role="alert" aria-live="polite"></div>
+
+        <div id="bulkBar" class="bulk-bar">
+          <span id="bulkCount" class="bulk-count">0 selecionado(s)</span>
+          <div class="bulk-actions">
+            <button id="bulkSelectAllBtn" class="btn btn-secondary btn-sm" type="button">Todos</button>
+            <button id="bulkPostponeBtn" class="btn btn-secondary btn-sm" type="button">Próxima</button>
+            <button id="bulkDeleteBtn" class="btn btn-danger btn-sm" type="button">Apagar</button>
+            <button id="bulkCancelBtn" class="ghost-btn" type="button">Concluir</button>
           </div>
         </div>
 
+        <div class="section-title">
+          <span>Faltando</span>
+          <span id="pendingCountLabel" class="tabular"></span>
+        </div>
+        <div id="pendingList"></div>
+
+        <div class="tray-box">
+          <button id="toggleCartTrayBtn" class="tray-toggle" type="button">
+            <span id="cartTrayLabel">No carrinho</span>
+            <span id="cartTrayMeta" class="tabular" style="color: var(--accent);">R$ 0,00 ▾</span>
+          </button>
+          <div id="checkedListWrap" class="tray-body">
+            <div id="checkedList"></div>
+          </div>
+        </div>
+
+        <div id="postponedSection" class="tray-box" style="display:none;">
+          <button id="togglePostponedBtn" class="tray-toggle muted-title" type="button">
+            <span>Para a próxima compra · <span id="postponedCount" class="tabular">0</span></span>
+            <span id="postponedChevron">▸</span>
+          </button>
+          <div id="postponedWrap" class="tray-body" style="display:none;">
+            <div id="postponedList"></div>
+          </div>
+        </div>
+      </main>
+
+      <main id="suggestionsTab" style="display:none;">
+        <div class="section-title">
+          <span>Sugestões de recompra</span>
+          <button id="refreshSuggestions" class="btn btn-secondary btn-sm" type="button">Atualizar</button>
+        </div>
+        <p class="notice">Baseadas em até 6 meses de histórico e itens comprados em pelo menos 2 datas. Nada é adicionado automaticamente.</p>
+        <div id="suggestionsStatus" class="notice" aria-live="polite"></div>
+        <div id="suggestionsError" class="alert-pill alert-error" role="alert"></div>
+        <div id="suggestionsList"></div>
+      </main>
+
+      <main id="historyTab" style="display:none;">
+        <div class="section-title">
+          <span>Compras anteriores</span>
+          <button id="clearHistoryBtn" class="btn btn-secondary btn-sm" type="button" style="display:none;">Limpar histórico</button>
+        </div>
+        <div id="historyError" class="alert-pill alert-error" role="alert"></div>
+        <div id="tripsList"></div>
+      </main>
+
+      <!-- Unified Bottom Thumb Dock (Lista tab) -->
+      <section id="thumbDock" class="thumb-dock" aria-label="Resumo e adição rápida">
         <div id="budgetProgressWrap" class="progress-track" style="display:none;">
           <div id="budgetProgressFill" class="progress-fill"></div>
         </div>
-
-        <div class="hero-meta">
-          <span id="counts" class="counts-chip">0 pegos · 0 faltando</span>
-          <button id="budgetToggleBtn" class="ghost-btn" type="button">Definir orçamento</button>
-        </div>
-
-        <div id="unpricedWarning" class="alert-pill alert-warn" aria-live="polite"></div>
-        <div id="budgetError" class="alert-pill alert-error" role="alert"></div>
-
-        <div id="budgetDrawer" class="budget-drawer" style="display:none;">
-          <form id="budgetForm" class="budget-form">
-            <div class="field">
-              <label for="budgetInput">Limite para esta compra (R$)</label>
-              <input id="budgetInput" type="text" inputmode="decimal" placeholder="Ex: 450,00 (vazio remove)" autocomplete="off" aria-describedby="budgetHelp" />
+        <div class="dock-inner">
+          <div class="dock-status-row">
+            <div class="dock-totals">
+              <button id="cartTotal" class="dock-total-btn tabular" type="button" title="Ir para o carrinho">R$ 0,00</button>
+              <button id="budgetRemaining" class="dock-budget-link tabular" type="button" aria-live="polite">+ Limite</button>
             </div>
-            <button id="budgetSave" class="btn btn-secondary" type="submit">Salvar</button>
+            <div class="dock-actions">
+              <button id="finishBtn" class="btn btn-pill" type="button" style="display:none;">Finalizar</button>
+              <button id="dockOverflowBtn" class="circle-btn" type="button" aria-label="Opções da lista">⋯</button>
+            </div>
+          </div>
+
+          <button id="unpricedWarning" class="unpriced-banner" type="button" aria-live="polite"></button>
+
+          <div id="directCartDrawer" class="direct-drawer">
+            <input id="directPrice" class="price-in tabular" type="text" inputmode="decimal" placeholder="Preço (R$)" aria-label="Preço unitário" />
+            <div class="stepper">
+              <button id="directQtyMinus" type="button" aria-label="Diminuir quantidade">−</button>
+              <input id="directQty" class="tabular" type="text" inputmode="decimal" value="1" aria-label="Quantidade" />
+              <button id="directQtyPlus" type="button" aria-label="Aumentar quantidade">+</button>
+            </div>
+            <span id="directCartPreview" class="direct-preview tabular"></span>
+            <button id="addToCartBtn" class="btn btn-sm" type="button">Pegar</button>
+          </div>
+
+          <form id="addForm" class="add-form">
+            <div class="add-input-wrap">
+              <input id="addInput" type="text" placeholder="Adicionar… ex: 2 leites, arroz" autocomplete="off" />
+              <button id="directToggleBtn" class="cart-mode-btn" type="button" title="Adicionar direto ao carrinho">🛒</button>
+            </div>
+            <button id="addSubmitBtn" class="btn" type="submit" aria-label="Adicionar item">+</button>
           </form>
-          <div id="budgetHelp" class="notice" style="margin-bottom:0;">Compartilhado entre todos da casa. Finalizar a compra limpa o orçamento.</div>
         </div>
       </section>
 
-      <form id="addForm" class="add-form">
-        <input id="addInput" type="text" placeholder="Adicionar item… ex: arroz, 2 leites, 3 kg batata" autocomplete="off" />
-        <button class="btn" type="submit" aria-label="Adicionar item">+</button>
-      </form>
-      <div class="section-actions" style="margin-top:-10px; margin-bottom:16px;">
-        <input id="directPrice" type="text" inputmode="decimal" placeholder="Preço (R$)" aria-label="Preço unitário" style="width:120px; padding:8px 10px; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--text);" />
-        <input id="directQty" type="text" inputmode="decimal" value="1" aria-label="Quantidade" style="width:72px; padding:8px 10px; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--text);" />
-        <button id="addToCartBtn" class="btn btn-secondary btn-sm" type="button">Adicionar direto ao carrinho</button>
-      </div>
-      <div id="directCartError" class="notice error" role="alert" aria-live="polite"></div>
-      <div id="itemActionError" class="notice error" role="alert" aria-live="polite"></div>
-
-      <div class="section-title">
-        <span>Faltando</span>
-        <div class="section-actions">
-          <button id="selectModeBtn" class="ghost-btn" type="button">Selecionar</button>
-          <button id="resetListBtn" class="ghost-btn" type="button">Reiniciar lista</button>
+      <nav class="tabs-nav" aria-label="Navegação principal">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="list" type="button">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <span>Lista</span>
+          </button>
+          <button class="tab-btn" data-tab="suggestions" type="button">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
+            <span>Sugestões</span>
+          </button>
+          <button class="tab-btn" data-tab="history" type="button">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>Histórico</span>
+          </button>
         </div>
-      </div>
-      <div id="bulkBar" class="bulk-bar" style="display:none;">
-        <span id="bulkCount" class="bulk-count">0 selecionado(s)</span>
-        <div class="bulk-actions">
-          <button id="bulkSelectAllBtn" class="btn btn-secondary btn-sm" type="button">Todos</button>
-          <button id="bulkPostponeBtn" class="btn btn-secondary btn-sm" type="button">Próxima compra</button>
-          <button id="bulkDeleteBtn" class="btn btn-danger btn-sm" type="button">Apagar</button>
-          <button id="bulkCancelBtn" class="ghost-btn" type="button">Cancelar</button>
-        </div>
-      </div>
-      <div id="pendingList"></div>
-
-      <div class="section-title">
-        <span>No carrinho</span>
-        <div class="section-actions">
-          <button id="clearCartBtn" class="btn btn-secondary btn-sm" type="button" style="display:none;">Limpar carrinho</button>
-          <button id="finishBtn" class="btn btn-sm" type="button" style="display:none;">Finalizar compra</button>
-        </div>
-      </div>
-      <div id="checkedList"></div>
-
-      <div id="postponedSection" style="display:none;">
-        <div class="section-title">
-          <span>Para a próxima compra</span>
-          <span id="postponedCount" class="counts-chip">0</span>
-        </div>
-        <p class="notice" style="margin-top:0;">Voltam automaticamente para a lista ao finalizar esta compra.</p>
-        <div id="postponedList"></div>
-      </div>
-    </main>
-
-    <main id="historyTab" style="display:none;">
-      <div class="section-title">
-        <span>Compras anteriores</span>
-        <button id="clearHistoryBtn" class="btn btn-secondary btn-sm" type="button" style="display:none;">Limpar histórico</button>
-      </div>
-      <div id="historyError" class="alert-pill alert-error" role="alert"></div>
-      <div id="tripsList"></div>
-    </main>
-
-    <main id="suggestionsTab" style="display:none;">
-      <div class="section-title">
-        <span>Sugestões de recompra</span>
-        <button id="refreshSuggestions" class="btn btn-secondary btn-sm" type="button">Atualizar</button>
-      </div>
-      <p class="notice">Baseadas em até 6 meses de histórico e itens comprados em pelo menos 2 datas. Nada é adicionado automaticamente.</p>
-      <div id="suggestionsStatus" class="notice" aria-live="polite"></div>
-      <div id="suggestionsError" class="alert-pill alert-error" role="alert"></div>
-      <div id="suggestionsList"></div>
-    </main>
-
-    <div class="tabs-wrap">
-      <nav class="tabs" aria-label="Navegação principal">
-        <button class="tab-btn active" data-tab="list" type="button">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-          <span>Lista</span>
-        </button>
-        <button class="tab-btn" data-tab="suggestions" type="button">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
-          <span>Sugestões</span>
-        </button>
-        <button class="tab-btn" data-tab="history" type="button">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          <span>Histórico</span>
-        </button>
       </nav>
     </div>
   </div>
 
+  <!-- Item Price & Quantity Bottom Sheet -->
   <div id="priceModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-handle"></div>
-      <h3 id="modalTitle">Pegar item</h3>
+      <div class="modal-head">
+        <div>
+          <h3 id="modalTitle">Pegar item</h3>
+          <div id="modalMeta" class="notice" style="margin:2px 0 0;"></div>
+        </div>
+        <button id="modalCancel" class="btn btn-secondary btn-sm" type="button">Fechar</button>
+      </div>
       <div class="field-grid">
         <div class="field">
           <label for="modalPrice">Preço unitário (R$)</label>
-          <input id="modalPrice" type="text" inputmode="decimal" placeholder="0,00" />
+          <input id="modalPrice" class="tabular" type="text" inputmode="decimal" placeholder="0,00" />
         </div>
         <div class="field">
           <label for="modalQty">Quantidade</label>
-          <input id="modalQty" type="text" inputmode="decimal" value="1" />
+          <div class="stepper">
+            <button id="modalQtyMinus" type="button" aria-label="Diminuir">−</button>
+            <input id="modalQty" class="tabular" type="text" inputmode="decimal" value="1" />
+            <button id="modalQtyPlus" type="button" aria-label="Aumentar">+</button>
+          </div>
         </div>
       </div>
+      <div id="modalPriceDelta" class="delta-badge"></div>
       <div id="modalSubtotal" class="subtotal-preview tabular">Subtotal: R$ 0,00</div>
-      <div class="modal-actions">
-        <button id="modalCancel" class="btn btn-secondary" type="button">Cancelar</button>
-        <button id="modalPostpone" class="btn btn-secondary" type="button" style="display:none;">Próxima compra</button>
-        <button id="modalUncheck" class="btn btn-danger" type="button" style="display:none;">Tirar</button>
-        <button id="modalConfirm" class="btn" type="button">Colocar no carrinho</button>
+      <button id="modalConfirm" class="btn" style="width:100%;" type="button">Colocar no carrinho</button>
+      <div class="modal-secondary-row">
+        <button id="modalPostpone" class="btn btn-secondary btn-sm" type="button" style="display:none;">Próxima compra</button>
+        <button id="modalUncheck" class="btn btn-secondary btn-sm" type="button" style="display:none;">Tirar do carrinho</button>
+        <button id="modalDelete" class="btn btn-danger btn-sm" type="button" style="margin-left:auto;">Remover</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Smart Checkout Triage Sheet -->
+  <div id="checkoutModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-head">
+        <div>
+          <h3>Finalizar compra?</h3>
+          <div class="notice" style="margin:2px 0 0;">Salva no histórico e limpa o orçamento atual.</div>
+        </div>
+        <button id="checkoutCloseBtn" class="btn btn-secondary btn-sm" type="button">Fechar</button>
+      </div>
+
+      <div class="triage-card">
+        <div class="triage-row">
+          <span style="color:var(--muted);">Comprados agora</span>
+          <strong id="checkoutBoughtCount" class="tabular"></strong>
+        </div>
+        <div class="triage-row">
+          <span>Total da compra</span>
+          <strong id="checkoutTotal" class="tabular" style="color:var(--accent); font-size:1.02rem;"></strong>
+        </div>
+        <div id="checkoutBudgetRow" class="triage-row" style="display:none; padding-top:7px; border-top:1px solid var(--sep);">
+          <span style="color:var(--muted);">Saldo do orçamento</span>
+          <strong id="checkoutBudgetDiff" class="tabular"></strong>
+        </div>
+      </div>
+
+      <div id="checkoutMissingBlock" class="triage-card" style="display:none;">
+        <div class="triage-row">
+          <strong id="checkoutMissingTitle"></strong>
+          <button id="checkoutPerItemToggle" class="dock-budget-link" type="button">Decidir item por item ▾</button>
+        </div>
+        <div class="notice" style="margin:4px 0 0;">O que fazer com os itens que ficaram sem pegar?</div>
+        <div class="triage-choices">
+          <button class="triage-choice-btn active" data-triage-all="keep" type="button">Manter</button>
+          <button class="triage-choice-btn" data-triage-all="postpone" type="button">Próxima</button>
+          <button class="triage-choice-btn" data-triage-all="delete" type="button">Apagar</button>
+        </div>
+        <div id="checkoutMissingList" class="triage-per-item"></div>
+      </div>
+
+      <div id="checkoutPostponedNote" class="notice" style="display:none;"></div>
+      <div id="checkoutError" class="alert-pill alert-error" role="alert"></div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+        <button id="checkoutCancelBtn" class="btn btn-secondary" type="button">Voltar</button>
+        <button id="checkoutConfirmBtn" class="btn" type="button">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overflow (⋯) Sheet -->
+  <div id="overflowModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-head">
+        <h3>Opções da lista</h3>
+        <button id="overflowCloseBtn" class="btn btn-secondary btn-sm" type="button">Fechar</button>
+      </div>
+
+      <div class="triage-card">
+        <form id="budgetForm" class="budget-form">
+          <div class="field">
+            <label for="budgetInput">Orçamento da compra (R$)</label>
+            <input id="budgetInput" class="tabular" type="text" inputmode="decimal" placeholder="Ex: 450,00 (vazio remove)" autocomplete="off" aria-describedby="budgetHelp" />
+          </div>
+          <button id="budgetSave" class="btn btn-sm" type="submit">Salvar</button>
+        </form>
+        <div id="budgetHelp" class="notice" style="margin-bottom:0;">Compartilhado com a casa. Limpa ao finalizar.</div>
+        <div id="budgetError" class="alert-pill alert-error" role="alert"></div>
+      </div>
+
+      <button id="themeToggleBtn" class="sheet-action" type="button">
+        <span>Tema visual</span>
+        <span id="themeToggleLabel" style="color:var(--accent);">Escuro OLED</span>
+      </button>
+      <button id="selectModeBtn" class="sheet-action" type="button">
+        <span>Selecionar itens em lote</span>
+        <span style="color:var(--muted);">Adiar ou apagar vários</span>
+      </button>
+      <button id="clearCartBtn" class="sheet-action" type="button" style="display:none;">
+        <span>Limpar carrinho</span>
+        <span style="color:var(--muted);">Remove itens já pegos</span>
+      </button>
+      <button id="resetListBtn" class="sheet-action danger" type="button">
+        <span>Reiniciar lista</span>
+        <span>Apaga tudo e zera limite</span>
+      </button>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid var(--sep); font-size:0.78rem; color:var(--muted);">
+        <span id="overflowUserLabel">Conectado</span>
+        <button id="logoutBtn" class="ghost-btn" type="button">Sair</button>
       </div>
     </div>
   </div>
@@ -970,6 +1329,7 @@
       const v = Number(String(s || "").replace(",", ".").trim());
       return Number.isFinite(v) ? v : 0;
     };
+    const SWIPE_WIDTH = 174;
 
     let currentState = null;
     let activeItem = null;
@@ -980,19 +1340,40 @@
     let suggestionsVersion = 0;
     let suggestionsLoading = false;
     let suggestionAdding = false;
-    let budgetDrawerOpen = false;
+    let directModeOpen = false;
+    let cartTrayOpen = true;
+    let postponedOpen = false;
     let selectMode = false;
+    let swipedItemId = null;
     const selectedIds = new Set();
 
-    function updateBulkUi() {
-      const bar = document.getElementById("bulkBar");
-      const modeBtn = document.getElementById("selectModeBtn");
-      bar.style.display = selectMode ? "flex" : "none";
-      modeBtn.textContent = selectMode ? "Concluir" : "Selecionar";
-      document.getElementById("bulkCount").textContent = `${selectedIds.size} selecionado(s)`;
-      const hasSel = selectedIds.size > 0;
-      document.getElementById("bulkPostponeBtn").disabled = !hasSel;
-      document.getElementById("bulkDeleteBtn").disabled = !hasSel;
+    let triageBulkMode = "keep";
+    let triagePerItemOpen = false;
+    const triageOverrides = new Map();
+
+    let appTheme = "dark";
+    try {
+      if (typeof localStorage !== "undefined") {
+        appTheme = localStorage.getItem("mercado_theme") || "dark";
+      }
+    } catch {}
+
+    function applyTheme(theme) {
+      appTheme = theme === "light" ? "light" : "dark";
+      if (document.documentElement && typeof document.documentElement.setAttribute === "function") {
+        document.documentElement.setAttribute("data-theme", appTheme);
+      }
+      const label = document.getElementById("themeToggleLabel");
+      if (label) label.textContent = appTheme === "light" ? "Claro Papel" : "Escuro OLED";
+      try {
+        if (typeof localStorage !== "undefined") localStorage.setItem("mercado_theme", appTheme);
+      } catch {}
+    }
+
+    applyTheme(appTheme);
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
 
     function showBanner(msg) {
@@ -1001,7 +1382,65 @@
       el.textContent = "⚡ " + msg;
       el.style.display = "block";
       clearTimeout(bannerTimer);
-      bannerTimer = setTimeout(() => { el.style.display = "none"; }, 6000);
+      bannerTimer = setTimeout(() => { el.style.display = "none"; }, 4500);
+    }
+
+    function updateBulkUi() {
+      const bar = document.getElementById("bulkBar");
+      const modeBtn = document.getElementById("selectModeBtn");
+      bar.style.display = selectMode ? "flex" : "none";
+      if (modeBtn) modeBtn.textContent = selectMode ? "Concluir seleção" : "Selecionar itens em lote";
+      document.getElementById("bulkCount").textContent = `${selectedIds.size} selecionado(s)`;
+      const hasSel = selectedIds.size > 0;
+      document.getElementById("bulkPostponeBtn").disabled = !hasSel;
+      document.getElementById("bulkDeleteBtn").disabled = !hasSel;
+    }
+
+    function updateDirectPreview() {
+      const el = document.getElementById("directCartPreview");
+      if (!el) return;
+      const baseTotal = Number(currentState?.summary?.cartTotal || 0);
+      const rawPrice = document.getElementById("directPrice").value.trim();
+      const qty = parseNum(document.getElementById("directQty").value) || 1;
+      const p = rawPrice === "" ? 0 : parseNum(rawPrice);
+      el.textContent = p > 0 ? `→ ${fmtBRL(baseTotal + p * qty)}` : "";
+    }
+
+    function renderSwipeItem(item, isChecked) {
+      const isSel = selectMode && selectedIds.has(String(item.id));
+      const isOpen = swipedItemId === Number(item.id);
+      const checkSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+      const sub = typeof item.unit_price === "number" ? item.unit_price * item.quantity : null;
+      const rightContent = isChecked
+        ? (sub !== null
+            ? `<div class="item-price tabular">${fmtBRL(sub)}</div>`
+            : `<span class="unpriced-pill">Sem preço</span>`)
+        : (item.suggested_price
+            ? `<span class="item-hint tabular">~${fmtBRL(item.suggested_price)}</span>`
+            : "");
+
+      return `
+        <div class="swipe-wrap" data-swipe-wrap="${item.id}">
+          <div class="swipe-actions">
+            <button class="swipe-act swipe-act-price" data-swipe-price="${item.id}" type="button">R$</button>
+            <button class="swipe-act swipe-act-postpone" data-postpone="${item.id}" type="button">Próxima</button>
+            <button class="swipe-act swipe-act-del" data-del="${item.id}" type="button">Apagar</button>
+          </div>
+          <div class="swipe-fg item-card${isChecked ? " checked" : ""}${isSel ? " selected" : ""}" data-id="${item.id}" style="transform:translateX(${isOpen ? -SWIPE_WIDTH : 0}px);">
+            <button class="check-circle" type="button" data-quick-check="${item.id}" aria-label="${isChecked ? "Tirar" : "Pegar"} ${escapeHtml(item.name)}">${isChecked || isSel ? checkSvg : ""}</button>
+            <div class="item-main">
+              <div class="item-name">${escapeHtml(item.name)}</div>
+              <div class="item-sub">
+                ${escapeHtml(item.quantity)} ${escapeHtml(item.unit)}
+                ${isChecked
+                  ? (typeof item.unit_price === "number" ? ` × ${fmtBRL(item.unit_price)}` : " · sem preço") + (item.checked_by ? ` · ${escapeHtml(item.checked_by)}` : "")
+                  : ` · ${escapeHtml(item.added_by)}`}
+              </div>
+            </div>
+            ${rightContent}
+          </div>
+        </div>
+      `;
     }
 
     function render(state) {
@@ -1009,12 +1448,7 @@
       const summary = state.summary || {};
       const cartTotal = Number(summary.cartTotal || 0);
       document.getElementById("cartTotal").textContent = fmtBRL(cartTotal);
-      const countsParts = [
-        `${summary.checkedCount || 0} pegos`,
-        `${summary.pendingCount || 0} faltando`,
-      ];
-      if (summary.postponedCount) countsParts.push(`${summary.postponedCount} adiado(s)`);
-      document.getElementById("counts").textContent = countsParts.join(" · ");
+      document.getElementById("cartTrayMeta").textContent = `${fmtBRL(cartTotal)} ${cartTrayOpen ? "▾" : "▸"}`;
 
       const budgetInput = document.getElementById("budgetInput");
       if (document.activeElement !== budgetInput) {
@@ -1024,31 +1458,11 @@
       const remaining = document.getElementById("budgetRemaining");
       const hasBudget = summary.budget != null;
       remaining.textContent = !hasBudget
-        ? "Sem orçamento definido."
-        : `${summary.remainingBudget < 0 ? "Excedido · saldo" : "Saldo disponível"}: ${fmtBRL(summary.remainingBudget)}`;
+        ? "· + Limite"
+        : summary.remainingBudget < 0
+          ? `· excedido ${fmtBRL(summary.remainingBudget)}`
+          : `· restam ${fmtBRL(summary.remainingBudget)}`;
       remaining.classList.toggle("over-budget", Boolean(hasBudget && summary.remainingBudget < 0));
-
-      const toggleBtn = document.getElementById("budgetToggleBtn");
-      toggleBtn.textContent = hasBudget ? "Editar orçamento" : "Definir orçamento";
-
-      const progressWrap = document.getElementById("budgetProgressWrap");
-      const progressFill = document.getElementById("budgetProgressFill");
-      if (hasBudget && summary.budget > 0) {
-        const pct = Math.min(100, Math.max(0, (cartTotal / summary.budget) * 100));
-        progressWrap.style.display = "block";
-        progressFill.style.width = `${pct.toFixed(1)}%`;
-        progressFill.style.background = summary.remainingBudget < 0
-          ? "var(--danger)"
-          : pct >= 80
-            ? "var(--warning)"
-            : "var(--accent)";
-      } else {
-        progressWrap.style.display = "none";
-      }
-
-      document.getElementById("unpricedWarning").textContent = summary.unpricedCount
-        ? `${summary.unpricedCount} item(ns) no carrinho sem preço: o total e o saldo ainda estão incompletos.`
-        : "";
 
       const items = state.items || [];
       const validIds = new Set(items.map((i) => String(i.id)));
@@ -1060,101 +1474,80 @@
       const checked = items.filter((i) => i.checked);
       const postponed = items.filter((i) => !i.checked && i.postponed);
 
+      const progressWrap = document.getElementById("budgetProgressWrap");
+      const progressFill = document.getElementById("budgetProgressFill");
+      const totalActive = pending.length + checked.length;
+      if (hasBudget && summary.budget > 0) {
+        const pct = Math.min(100, Math.max(0, (cartTotal / summary.budget) * 100));
+        progressWrap.style.display = "block";
+        progressFill.style.width = `${pct.toFixed(1)}%`;
+        progressFill.style.background = summary.remainingBudget < 0
+          ? "var(--danger-bg)"
+          : pct >= 80
+            ? "var(--warn)"
+            : "var(--accent)";
+      } else if (totalActive > 0) {
+        const pct = Math.min(100, Math.max(0, (checked.length / totalActive) * 100));
+        progressWrap.style.display = "block";
+        progressFill.style.width = `${pct.toFixed(1)}%`;
+        progressFill.style.background = "var(--accent)";
+      } else {
+        progressWrap.style.display = "none";
+      }
+
+      document.getElementById("unpricedWarning").textContent = summary.unpricedCount
+        ? `🏷️ ${summary.unpricedCount} item(ns) no carrinho sem preço — toque para preencher.`
+        : "";
+
       document.getElementById("finishBtn").style.display = checked.length ? "inline-flex" : "none";
       document.getElementById("clearCartBtn").style.display = checked.length ? "inline-flex" : "none";
-
-      const checkSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+      document.getElementById("pendingCountLabel").textContent = pending.length ? String(pending.length) : "";
+      document.getElementById("cartTrayLabel").textContent = `No carrinho · ${checked.length}`;
 
       const pEl = document.getElementById("pendingList");
       pEl.innerHTML = pending.length
-        ? pending.map((item) => {
-            const isSel = selectMode && selectedIds.has(String(item.id));
-            return `
-          <div class="item-card${isSel ? " selected" : ""}" data-id="${item.id}">
-            <span class="check-circle" aria-hidden="true">${isSel ? checkSvg : ""}</span>
-            <div class="item-main">
-              <div class="item-name">${escapeHtml(item.name)}</div>
-              <div class="item-sub">
-                ${escapeHtml(item.quantity)} ${escapeHtml(item.unit)} · por ${escapeHtml(item.added_by)}
-                ${item.suggested_price ? ` · último: ${fmtBRL(item.suggested_price)}` : ""}
-              </div>
-            </div>
-            ${selectMode ? "" : `<div class="item-actions">
-              <button class="act-btn" data-postpone="${item.id}" title="Deixar para a próxima compra" type="button">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              </button>
-              <button class="del-btn" data-del="${item.id}" title="Remover" type="button">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-              </button>
-            </div>`}
-          </div>
-        `;
-          }).join("")
-        : '<div class="empty">Nenhum item pendente. Adicione acima ou peça para a Alexa!</div>';
+        ? `<div class="list-group">${pending.map((item) => renderSwipeItem(item, false)).join("")}</div>`
+        : '<div class="empty">Nenhum item pendente. Adicione abaixo ou peça para a Alexa!</div>';
 
       const cEl = document.getElementById("checkedList");
       cEl.innerHTML = checked.length
-        ? checked.map((item) => {
-            const sub = typeof item.unit_price === "number" ? item.unit_price * item.quantity : null;
-            const isSel = selectMode && selectedIds.has(String(item.id));
-            return `
-              <div class="item-card checked${isSel ? " selected" : ""}" data-id="${item.id}">
-                <span class="check-circle" aria-hidden="true">${checkSvg}</span>
-                <div class="item-main">
-                  <div class="item-name">${escapeHtml(item.name)}</div>
-                  <div class="item-sub">
-                    ${escapeHtml(item.quantity)} ${escapeHtml(item.unit)}
-                    ${typeof item.unit_price === "number" ? ` × ${fmtBRL(item.unit_price)}` : " (sem preço)"}
-                    ${item.checked_by ? ` · pego por ${escapeHtml(item.checked_by)}` : ""}
-                  </div>
-                </div>
-                <div class="item-price tabular">${sub !== null ? fmtBRL(sub) : "—"}</div>
-              </div>
-            `;
-          }).join("")
-        : '<div class="empty">Carrinho vazio ainda.</div>';
+        ? checked.map((item) => renderSwipeItem(item, true)).join("")
+        : '<div class="empty" style="border:none; border-radius:0;">Carrinho vazio ainda.</div>';
 
       const postSec = document.getElementById("postponedSection");
       postSec.style.display = postponed.length ? "block" : "none";
       document.getElementById("postponedCount").textContent = String(postponed.length);
-      document.getElementById("postponedList").innerHTML = postponed.map((item) => {
-        const isSel = selectMode && selectedIds.has(String(item.id));
-        return `
-          <div class="item-card postponed${isSel ? " selected" : ""}" data-id="${item.id}">
-            <div class="item-main">
-              <div class="item-name">${escapeHtml(item.name)}</div>
-              <div class="item-sub">
-                ${escapeHtml(item.quantity)} ${escapeHtml(item.unit)} · por ${escapeHtml(item.added_by)}
-              </div>
-            </div>
-            ${selectMode ? "" : `<div class="item-actions">
-              <button class="btn btn-secondary btn-sm" data-restore="${item.id}" type="button">Voltar</button>
-              <button class="del-btn" data-del="${item.id}" title="Remover" type="button">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-              </button>
-            </div>`}
+      document.getElementById("postponedList").innerHTML = postponed.map((item) => `
+        <div class="postponed-row" data-id="${item.id}">
+          <div class="item-main">
+            <div class="item-name">${escapeHtml(item.name)}</div>
+            <div class="item-sub">${escapeHtml(item.quantity)} ${escapeHtml(item.unit)} · ${escapeHtml(item.added_by)}</div>
           </div>
-        `;
-      }).join("");
-      updateBulkUi();
-    }
+          <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+            <button class="btn btn-secondary btn-sm" data-restore="${item.id}" type="button">Voltar</button>
+            <button class="btn btn-danger btn-sm" data-del="${item.id}" type="button">Apagar</button>
+          </div>
+        </div>
+      `).join("");
 
-    function escapeHtml(s) {
-      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      updateBulkUi();
+      updateDirectPreview();
     }
 
     function openModal(item) {
       activeItem = item;
       document.getElementById("modalTitle").textContent = item.name;
+      document.getElementById("modalMeta").textContent = `${item.quantity} ${item.unit} · por ${item.added_by}${item.checked_by ? " · pego por " + item.checked_by : ""}`;
       const initialPrice = item.unit_price ?? item.suggested_price ?? "";
       document.getElementById("modalPrice").value = initialPrice !== "" ? String(initialPrice).replace(".", ",") : "";
       document.getElementById("modalQty").value = String(item.quantity).replace(".", ",");
       document.getElementById("modalUncheck").style.display = item.checked ? "inline-flex" : "none";
       document.getElementById("modalPostpone").style.display = item.postponed ? "none" : "inline-flex";
-      document.getElementById("modalConfirm").textContent = item.checked ? "Salvar preço" : "Colocar no carrinho";
+      document.getElementById("modalConfirm").textContent = item.checked ? "Salvar alterações" : "Colocar no carrinho";
       updateSubtotalPreview();
       document.getElementById("priceModal").classList.add("open");
-      setTimeout(() => document.getElementById("modalPrice").focus(), 50);
+      const mp = document.getElementById("modalPrice");
+      setTimeout(() => { if (mp && typeof mp.focus === "function") mp.focus(); }, 50);
     }
 
     function closeModal() {
@@ -1163,31 +1556,211 @@
     }
 
     function updateSubtotalPreview() {
-      const p = parseNum(document.getElementById("modalPrice").value);
+      const rawP = document.getElementById("modalPrice").value.trim();
+      const p = parseNum(rawP);
       const q = parseNum(document.getElementById("modalQty").value) || 1;
       document.getElementById("modalSubtotal").textContent = `Subtotal: ${fmtBRL(p * q)}`;
+
+      const delta = document.getElementById("modalPriceDelta");
+      if (activeItem && activeItem.suggested_price != null && rawP !== "") {
+        const diff = p - activeItem.suggested_price;
+        delta.className = "delta-badge show";
+        if (Math.abs(diff) < 0.01) {
+          delta.classList.add("delta-same");
+          delta.textContent = "Mesmo preço da última compra";
+        } else if (diff < 0) {
+          delta.classList.add("delta-cheaper");
+          delta.textContent = `↓ ${fmtBRL(Math.abs(diff))} mais barato que na última compra`;
+        } else {
+          delta.classList.add("delta-pricier");
+          delta.textContent = `↑ ${fmtBRL(diff)} mais caro que na última compra`;
+        }
+      } else {
+        delta.className = "delta-badge";
+        delta.textContent = "";
+      }
     }
 
-    document.getElementById("budgetToggleBtn").addEventListener("click", () => {
-      budgetDrawerOpen = !budgetDrawerOpen;
-      document.getElementById("budgetDrawer").style.display = budgetDrawerOpen ? "block" : "none";
+    function openOverflow() {
+      document.getElementById("overflowModal").classList.add("open");
+    }
+
+    function closeOverflow() {
+      document.getElementById("overflowModal").classList.remove("open");
+    }
+
+    function renderCheckoutTriage() {
+      if (!currentState) return;
+      const items = currentState.items || [];
+      const pending = items.filter((i) => !i.checked && !i.postponed);
+      const checked = items.filter((i) => i.checked);
+      const postponed = items.filter((i) => !i.checked && i.postponed);
+      const summary = currentState.summary || {};
+
+      document.getElementById("checkoutBoughtCount").textContent = `${checked.length} ${checked.length === 1 ? "item" : "itens"}`;
+      document.getElementById("checkoutTotal").textContent = fmtBRL(summary.cartTotal || 0);
+
+      const budgetRow = document.getElementById("checkoutBudgetRow");
+      const budgetDiff = document.getElementById("checkoutBudgetDiff");
+      if (summary.budget != null) {
+        budgetRow.style.display = "flex";
+        const rem = Number(summary.remainingBudget || 0);
+        budgetDiff.textContent = rem >= 0 ? `Economia de ${fmtBRL(rem)}` : `Acima ${fmtBRL(Math.abs(rem))}`;
+        budgetDiff.style.color = rem >= 0 ? "var(--accent)" : "var(--danger)";
+      } else {
+        budgetRow.style.display = "none";
+      }
+
+      const missingBlock = document.getElementById("checkoutMissingBlock");
+      if (pending.length) {
+        missingBlock.style.display = "block";
+        document.getElementById("checkoutMissingTitle").textContent = `Faltaram ${pending.length} ${pending.length === 1 ? "item" : "itens"}`;
+        document.getElementById("checkoutPerItemToggle").textContent = triagePerItemOpen ? "Ocultar itens ▴" : "Decidir item por item ▾";
+
+        if (typeof document.querySelectorAll === "function") {
+          document.querySelectorAll("[data-triage-all]").forEach((btn) => {
+            btn.classList.toggle("active", btn.dataset.triageAll === triageBulkMode);
+          });
+        }
+
+        const listEl = document.getElementById("checkoutMissingList");
+        listEl.classList.toggle("open", triagePerItemOpen);
+        listEl.innerHTML = triagePerItemOpen ? pending.map((it) => {
+          const choice = triageOverrides.get(String(it.id)) || triageBulkMode;
+          return `
+            <div class="triage-item-line">
+              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(it.name)}</span>
+              <div class="seg-mini">
+                <button data-triage-item="${it.id}" data-triage-val="keep" class="${choice === "keep" ? "active-keep" : ""}" type="button">Manter</button>
+                <button data-triage-item="${it.id}" data-triage-val="postpone" class="${choice === "postpone" ? "active-postpone" : ""}" type="button">Próx.</button>
+                <button data-triage-item="${it.id}" data-triage-val="delete" class="${choice === "delete" ? "active-delete" : ""}" type="button">Apagar</button>
+              </div>
+            </div>
+          `;
+        }).join("") : "";
+      } else {
+        missingBlock.style.display = "none";
+      }
+
+      const postNote = document.getElementById("checkoutPostponedNote");
+      if (postponed.length) {
+        postNote.style.display = "block";
+        postNote.textContent = `${postponed.length} item(ns) de "Próxima compra" voltarão automaticamente para a lista.`;
+      } else {
+        postNote.style.display = "none";
+      }
+    }
+
+    function openCheckoutModal() {
+      triageBulkMode = "keep";
+      triagePerItemOpen = false;
+      triageOverrides.clear();
+      document.getElementById("checkoutError").textContent = "";
+      renderCheckoutTriage();
+      document.getElementById("checkoutModal").classList.add("open");
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById("checkoutModal").classList.remove("open");
+    }
+
+    async function requestJSON(url, options) {
+      const res = await fetch(url, options);
+      if (res.status === 401) {
+        document.getElementById("appView").style.display = "none";
+        document.getElementById("loginView").style.display = "flex";
+        closeOverflow();
+        closeModal();
+        closeCheckoutModal();
+        throw new Error("Sessão expirada. Entre novamente.");
+      }
+      if (!res.ok) throw new Error("Não foi possível concluir. Tente novamente.");
+      return res.json();
+    }
+
+    document.getElementById("dockOverflowBtn").addEventListener("click", openOverflow);
+    document.getElementById("headerOverflowBtn").addEventListener("click", openOverflow);
+    document.getElementById("overflowCloseBtn").addEventListener("click", closeOverflow);
+    document.getElementById("budgetRemaining").addEventListener("click", openOverflow);
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      applyTheme(appTheme === "dark" ? "light" : "dark");
+    });
+
+    document.getElementById("cartTotal").addEventListener("click", () => {
+      cartTrayOpen = true;
+      document.getElementById("checkedListWrap").style.display = "block";
+      const tray = document.getElementById("toggleCartTrayBtn");
+      if (tray && typeof tray.scrollIntoView === "function") {
+        tray.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    });
+
+    document.getElementById("toggleCartTrayBtn").addEventListener("click", () => {
+      cartTrayOpen = !cartTrayOpen;
+      document.getElementById("checkedListWrap").style.display = cartTrayOpen ? "block" : "none";
+      if (currentState) render(currentState);
+    });
+
+    document.getElementById("togglePostponedBtn").addEventListener("click", () => {
+      postponedOpen = !postponedOpen;
+      document.getElementById("postponedWrap").style.display = postponedOpen ? "block" : "none";
+      document.getElementById("postponedChevron").textContent = postponedOpen ? "▾" : "▸";
+    });
+
+    document.getElementById("unpricedWarning").addEventListener("click", () => {
+      if (!currentState) return;
+      const unpriced = (currentState.items || []).find((i) => i.checked && typeof i.unit_price !== "number");
+      if (unpriced) openModal(unpriced);
+    });
+
+    document.getElementById("directToggleBtn").addEventListener("click", () => {
+      directModeOpen = !directModeOpen;
+      document.getElementById("directCartDrawer").classList.toggle("open", directModeOpen);
+      document.getElementById("directToggleBtn").classList.toggle("active", directModeOpen);
+      document.getElementById("addSubmitBtn").textContent = directModeOpen ? "Pegar" : "+";
+      updateDirectPreview();
+    });
+
+    document.getElementById("directPrice").addEventListener("input", updateDirectPreview);
+    document.getElementById("directQty").addEventListener("input", updateDirectPreview);
+    document.getElementById("directQtyMinus").addEventListener("click", () => {
+      const q = Math.max(1, parseNum(document.getElementById("directQty").value) - 1);
+      document.getElementById("directQty").value = String(q).replace(".", ",");
+      updateDirectPreview();
+    });
+    document.getElementById("directQtyPlus").addEventListener("click", () => {
+      const q = parseNum(document.getElementById("directQty").value) + 1;
+      document.getElementById("directQty").value = String(q).replace(".", ",");
+      updateDirectPreview();
     });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
       try { await fetch("/auth/logout", { method: "POST" }); } catch {}
+      closeOverflow();
       document.getElementById("appView").style.display = "none";
       document.getElementById("loginView").style.display = "flex";
     });
 
     document.getElementById("modalPrice").addEventListener("input", updateSubtotalPreview);
     document.getElementById("modalQty").addEventListener("input", updateSubtotalPreview);
+    document.getElementById("modalQtyMinus").addEventListener("click", () => {
+      const q = Math.max(0.5, parseNum(document.getElementById("modalQty").value) - 1);
+      document.getElementById("modalQty").value = String(q).replace(".", ",");
+      updateSubtotalPreview();
+    });
+    document.getElementById("modalQtyPlus").addEventListener("click", () => {
+      const q = parseNum(document.getElementById("modalQty").value) + 1;
+      document.getElementById("modalQty").value = String(q).replace(".", ",");
+      updateSubtotalPreview();
+    });
     document.getElementById("modalCancel").addEventListener("click", closeModal);
 
     document.getElementById("modalConfirm").addEventListener("click", async () => {
       if (!activeItem) return;
       const rawPrice = document.getElementById("modalPrice").value.trim();
       const unit_price = rawPrice === "" ? null : parseNum(rawPrice);
-      const quantity = parseNum(document.getElementById("modalQty").value) || 1;
+      const parsedQty = parseNum(document.getElementById("modalQty").value);
+      const quantity = parsedQty > 0 ? parsedQty : (activeItem.quantity || 1);
       await fetch(`/api/items/${activeItem.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -1216,9 +1789,18 @@
       closeModal();
     });
 
+    document.getElementById("modalDelete").addEventListener("click", async () => {
+      if (!activeItem) return;
+      if (!confirm("Remover este item da lista?")) return;
+      await fetch(`/api/items/${activeItem.id}`, { method: "DELETE" });
+      closeModal();
+    });
+
     document.getElementById("selectModeBtn").addEventListener("click", () => {
       selectMode = !selectMode;
       if (!selectMode) selectedIds.clear();
+      swipedItemId = null;
+      closeOverflow();
       if (currentState) render(currentState);
       else updateBulkUi();
     });
@@ -1233,11 +1815,8 @@
     document.getElementById("bulkSelectAllBtn").addEventListener("click", () => {
       if (!currentState) return;
       const allIds = (currentState.items || []).map((i) => String(i.id));
-      if (selectedIds.size === allIds.length) {
-        selectedIds.clear();
-      } else {
-        allIds.forEach((id) => selectedIds.add(id));
-      }
+      if (selectedIds.size === allIds.length) selectedIds.clear();
+      else allIds.forEach((id) => selectedIds.add(id));
       render(currentState);
     });
 
@@ -1273,33 +1852,25 @@
       if (!confirm("Apagar todos os itens da lista e limpar o orçamento?")) return;
       selectMode = false;
       selectedIds.clear();
+      closeOverflow();
       await requestJSON("/api/list/reset", { method: "POST" });
     });
 
     document.getElementById("clearCartBtn").addEventListener("click", async () => {
       if (!confirm("Remover todos os itens que estão no carrinho?")) return;
+      closeOverflow();
       await requestJSON("/api/cart/clear", { method: "POST" });
     });
 
-    document.getElementById("addForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const input = document.getElementById("addInput");
-      const text = input.value.trim();
-      if (!text) return;
-      input.value = "";
-      await fetch("/api/items", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text }),
-      });
-    });
-
-    document.getElementById("addToCartBtn").addEventListener("click", async () => {
+    async function submitDirectCart() {
       const input = document.getElementById("addInput");
       const error = document.getElementById("directCartError");
       error.textContent = "";
       const text = input.value.trim();
-      if (!text) { input.focus(); return; }
+      if (!text) {
+        if (typeof input.focus === "function") input.focus();
+        return;
+      }
       const priceText = document.getElementById("directPrice").value.trim();
       const quantityText = document.getElementById("directQty").value.trim();
       const decimalPattern = /^\d+(?:[.,]\d{1,2})?$/;
@@ -1315,43 +1886,152 @@
       const quantity = Number(quantityText.replace(",", "."));
       try {
         await requestJSON("/api/cart/items", {
-          method: "POST", headers: { "Content-Type": "application/json" },
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name: text, unit_price, quantity }),
         });
         input.value = "";
         document.getElementById("directPrice").value = "";
         document.getElementById("directQty").value = "1";
-      } catch (err) { error.textContent = err.message; }
+        updateDirectPreview();
+      } catch (err) {
+        error.textContent = err.message;
+      }
+    }
+
+    document.getElementById("addForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (directModeOpen) {
+        await submitDirectCart();
+        return;
+      }
+      const input = document.getElementById("addInput");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      await fetch("/api/items", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
     });
 
-    document.getElementById("listTab").addEventListener("click", async (e) => {
-      const del = e.target.closest("[data-del]");
+    document.getElementById("addToCartBtn").addEventListener("click", submitDirectCart);
+
+    // Swipe-Left Touch & Mouse Gesture Engine (Browser-only)
+    let dragInfo = null;
+    let suppressListClick = false;
+    const listTabEl = document.getElementById("listTab");
+
+    if (typeof window !== "undefined" && typeof listTabEl.addEventListener === "function") {
+      listTabEl.addEventListener("pointerdown", (e) => {
+        if (selectMode || !e.target || typeof e.target.closest !== "function") return;
+        if (e.target.closest("button") || e.target.closest("input")) return;
+        const fg = e.target.closest(".swipe-fg");
+        if (!fg) return;
+        const id = Number(fg.dataset.id);
+        if (swipedItemId != null && swipedItemId !== id) {
+          swipedItemId = null;
+          if (currentState) render(currentState);
+        }
+        dragInfo = {
+          id,
+          fg,
+          startX: e.clientX,
+          startY: e.clientY,
+          baseX: swipedItemId === id ? -SWIPE_WIDTH : 0,
+          currentX: swipedItemId === id ? -SWIPE_WIDTH : 0,
+          horizontal: false,
+        };
+        fg.classList.add("dragging");
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!dragInfo) return;
+        const dx = e.clientX - dragInfo.startX;
+        const dy = e.clientY - dragInfo.startY;
+        if (!dragInfo.horizontal) {
+          if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+            dragInfo.fg.classList.remove("dragging");
+            dragInfo = null;
+            return;
+          }
+          if (Math.abs(dx) > 8) dragInfo.horizontal = true;
+        }
+        if (dragInfo.horizontal) {
+          const nextX = Math.max(-SWIPE_WIDTH, Math.min(0, dragInfo.baseX + dx));
+          dragInfo.currentX = nextX;
+          dragInfo.fg.style.transform = `translateX(${nextX}px)`;
+        }
+      });
+
+      window.addEventListener("pointerup", () => {
+        if (!dragInfo) return;
+        dragInfo.fg.classList.remove("dragging");
+        if (dragInfo.horizontal) {
+          suppressListClick = true;
+          setTimeout(() => { suppressListClick = false; }, 60);
+          swipedItemId = dragInfo.currentX < -45 ? dragInfo.id : null;
+          if (currentState) render(currentState);
+        }
+        dragInfo = null;
+      });
+    }
+
+    listTabEl.addEventListener("click", async (e) => {
+      if (suppressListClick) return;
+      const target = e.target;
+      if (!target || typeof target.closest !== "function") return;
+
+      const del = target.closest("[data-del]");
       if (del) {
-        e.stopPropagation();
+        if (typeof e.stopPropagation === "function") e.stopPropagation();
         if (!confirm("Remover este item da lista?")) return;
         const error = document.getElementById("itemActionError");
         error.textContent = "";
-        try { await requestJSON(`/api/items/${del.dataset.del}`, { method: "DELETE" }); }
-        catch (err) { error.textContent = err.message; }
+        swipedItemId = null;
+        try {
+          await requestJSON(`/api/items/${del.dataset.del}`, { method: "DELETE" });
+        } catch (err) {
+          error.textContent = err.message;
+        }
         return;
       }
-      const postpone = e.target.closest("[data-postpone]");
+
+      const postpone = target.closest("[data-postpone]");
       if (postpone) {
-        e.stopPropagation();
+        if (typeof e.stopPropagation === "function") e.stopPropagation();
         if (!confirm("Deixar este item para a próxima compra?")) return;
         const error = document.getElementById("itemActionError");
         error.textContent = "";
+        swipedItemId = null;
         try {
           await requestJSON(`/api/items/${postpone.dataset.postpone}`, {
-            method: "PATCH", headers: { "Content-Type": "application/json" },
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ postponed: true }),
           });
-        } catch (err) { error.textContent = err.message; }
+        } catch (err) {
+          error.textContent = err.message;
+        }
         return;
       }
-      const restore = e.target.closest("[data-restore]");
+
+      const swPrice = target.closest("[data-swipe-price]");
+      if (swPrice) {
+        if (typeof e.stopPropagation === "function") e.stopPropagation();
+        swipedItemId = null;
+        if (currentState) {
+          const item = currentState.items.find((i) => String(i.id) === String(swPrice.dataset.swipePrice));
+          render(currentState);
+          if (item) openModal(item);
+        }
+        return;
+      }
+
+      const restore = target.closest("[data-restore]");
       if (restore) {
-        e.stopPropagation();
+        if (typeof e.stopPropagation === "function") e.stopPropagation();
         await fetch(`/api/items/${restore.dataset.restore}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -1359,35 +2039,123 @@
         });
         return;
       }
-      const card = e.target.closest(".item-card");
-      if (card && currentState) {
-        if (selectMode) {
-          const id = String(card.dataset.id);
+
+      const quickCheck = target.closest("[data-quick-check]");
+      if (quickCheck) {
+        if (typeof e.stopPropagation === "function") e.stopPropagation();
+        const id = String(quickCheck.dataset.quickCheck);
+        if (swipedItemId === Number(id)) {
+          swipedItemId = null;
+          if (currentState) render(currentState);
+          return;
+        }
+        if (selectMode && currentState) {
           if (selectedIds.has(id)) selectedIds.delete(id);
           else selectedIds.add(id);
           render(currentState);
           return;
         }
-        const item = currentState.items.find((i) => String(i.id) === card.dataset.id);
+        const item = currentState?.items?.find((i) => String(i.id) === id);
+        if (!item) return;
+        const error = document.getElementById("itemActionError");
+        error.textContent = "";
+        try {
+          const nextChecked = !item.checked;
+          const payload = nextChecked
+            ? { checked: true, unit_price: item.unit_price ?? item.suggested_price ?? null, quantity: item.quantity || 1 }
+            : { checked: false };
+          const result = await requestJSON(`/api/items/${id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          if (result && result.state) render(result.state);
+        } catch (err) {
+          error.textContent = err.message;
+        }
+        return;
+      }
+
+      const card = target.closest(".item-card");
+      if (card && currentState) {
+        const id = String(card.dataset.id);
+        if (swipedItemId === Number(id)) {
+          swipedItemId = null;
+          render(currentState);
+          return;
+        }
+        if (selectMode) {
+          if (selectedIds.has(id)) selectedIds.delete(id);
+          else selectedIds.add(id);
+          render(currentState);
+          return;
+        }
+        const item = currentState.items.find((i) => String(i.id) === id);
         if (item) openModal(item);
       }
     });
 
-    document.getElementById("finishBtn").addEventListener("click", async () => {
-      if (!confirm("Finalizar compra e salvar no histórico?")) return;
-      await fetch("/api/trips/finish", { method: "POST" });
+    // Checkout Triage Modal Events
+    document.getElementById("finishBtn").addEventListener("click", openCheckoutModal);
+    document.getElementById("checkoutCloseBtn").addEventListener("click", closeCheckoutModal);
+    document.getElementById("checkoutCancelBtn").addEventListener("click", closeCheckoutModal);
+    document.getElementById("checkoutPerItemToggle").addEventListener("click", () => {
+      triagePerItemOpen = !triagePerItemOpen;
+      renderCheckoutTriage();
     });
 
-    async function requestJSON(url, options) {
-      const res = await fetch(url, options);
-      if (res.status === 401) {
-        document.getElementById("appView").style.display = "none";
-        document.getElementById("loginView").style.display = "flex";
-        throw new Error("Sessão expirada. Entre novamente.");
+    document.getElementById("checkoutModal").addEventListener("click", (e) => {
+      const target = e.target;
+      if (!target || typeof target.closest !== "function") return;
+      const bulkBtn = target.closest("[data-triage-all]");
+      if (bulkBtn) {
+        triageBulkMode = bulkBtn.dataset.triageAll;
+        triageOverrides.clear();
+        renderCheckoutTriage();
+        return;
       }
-      if (!res.ok) throw new Error("Não foi possível concluir. Tente novamente.");
-      return res.json();
-    }
+      const itemBtn = target.closest("[data-triage-item]");
+      if (itemBtn) {
+        triageOverrides.set(String(itemBtn.dataset.triageItem), itemBtn.dataset.triageVal);
+        renderCheckoutTriage();
+      }
+    });
+
+    document.getElementById("checkoutConfirmBtn").addEventListener("click", async () => {
+      const errEl = document.getElementById("checkoutError");
+      errEl.textContent = "";
+      const pending = (currentState?.items || []).filter((i) => !i.checked && !i.postponed);
+      const postponeIds = [];
+      const deleteIds = [];
+      for (const it of pending) {
+        const fate = triageOverrides.get(String(it.id)) || triageBulkMode;
+        if (fate === "postpone") postponeIds.push(Number(it.id));
+        else if (fate === "delete") deleteIds.push(Number(it.id));
+      }
+      try {
+        let latest = await requestJSON("/api/trips/finish", { method: "POST" });
+        if (postponeIds.length) {
+          latest = await requestJSON("/api/items/batch-postpone", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ids: postponeIds, postponed: true }),
+          });
+        }
+        if (deleteIds.length) {
+          latest = await requestJSON("/api/items/batch-delete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ids: deleteIds }),
+          });
+        }
+        if (latest && latest.state) render(latest.state);
+        else if (latest && latest.summary) render(latest);
+        closeCheckoutModal();
+        showBanner("Compra finalizada e salva no histórico!");
+      } catch (err) {
+        errEl.textContent = err.message;
+      }
+    });
 
     document.getElementById("budgetForm").addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -1404,15 +2172,19 @@
       button.disabled = true;
       try {
         const result = await requestJSON("/api/budget", {
-          method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ budget }),
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ budget }),
         });
         if (result.summary) render(result);
         else if (result.state) render(result.state);
-        budgetDrawerOpen = false;
-        document.getElementById("budgetDrawer").style.display = "none";
+        closeOverflow();
         showBanner("Orçamento salvo.");
-      } catch (err) { error.textContent = err.message; }
-      finally { button.disabled = false; }
+      } catch (err) {
+        error.textContent = err.message;
+      } finally {
+        button.disabled = false;
+      }
     });
 
     async function loadHistory() {
@@ -1427,16 +2199,18 @@
         el.innerHTML = trips.length
           ? trips.map((t) => `
             <details class="history-entry">
-              <summary class="item-card">
-                <svg class="history-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                <div class="item-main">
-                  <div class="item-name">${formatDate(t.finished_at)} · ${escapeHtml(t.items_count)} itens</div>
-                  <div class="item-sub">Finalizada por ${escapeHtml(t.finished_by)}</div>
+              <summary>
+                <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                  <svg class="history-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                  <div class="item-main">
+                    <div class="item-name">${formatDate(t.finished_at)} · ${escapeHtml(t.items_count)} itens</div>
+                    <div class="item-sub">Finalizada por ${escapeHtml(t.finished_by)}</div>
+                  </div>
                 </div>
                 <div class="item-price tabular">${fmtBRL(t.total)}</div>
               </summary>
               <div class="history-items">${(t.items || []).map((item) => `
-                <div class="item-card" style="cursor:default;">
+                <div class="history-row">
                   <div class="item-main">
                     <div class="item-name">${escapeHtml(item.name)}</div>
                     <div class="item-sub">${escapeHtml(item.quantity)} ${escapeHtml(item.unit)}
@@ -1452,7 +2226,9 @@
             </details>
           `).join("")
           : '<div class="empty">Nenhuma compra finalizada ainda.</div>';
-      } catch (err) { if (version === historyVersion) error.textContent = err.message; }
+      } catch (err) {
+        if (version === historyVersion) error.textContent = err.message;
+      }
     }
 
     function formatDate(value) {
@@ -1462,8 +2238,13 @@
     }
 
     function renderSuggestions() {
-      document.getElementById("suggestionsList").innerHTML = suggestions.map((item, index) => `
-        <div class="item-card" style="cursor:default;">
+      const container = document.getElementById("suggestionsList");
+      if (!suggestions.length) {
+        container.innerHTML = "";
+        return;
+      }
+      container.innerHTML = `<div class="list-group">${suggestions.map((item, index) => `
+        <div class="postponed-row">
           <div class="item-main">
             <div class="item-name">${escapeHtml(item.name)}</div>
             <div class="item-sub">
@@ -1475,7 +2256,7 @@
               ${typeof item.estimatedUnitPrice === "number" ? ` · est.: ${fmtBRL(item.estimatedUnitPrice)}` : " · sem preço"}</div>
           </div>
           <button class="btn btn-secondary btn-sm" type="button" data-suggestion="${index}" ${suggestionAdding || suggestionsLoading ? "disabled" : ""}>+ Adicionar</button>
-        </div>`).join("");
+        </div>`).join("")}</div>`;
     }
 
     async function loadSuggestions() {
@@ -1490,15 +2271,19 @@
         suggestions = result.suggestions;
         document.getElementById("suggestionsStatus").textContent = suggestions.length
           ? `${result.historyTrips} compras analisadas nos últimos ${result.windowDays} dias.`
-          : result.historyTrips < 2 ? "Histórico insuficiente: finalize mais compras para identificar itens recorrentes."
-          : `Nenhuma sugestão no momento. São necessárias pelo menos 2 compras do mesmo item nos últimos ${result.windowDays} dias; itens já na lista ou com reposição mais distante não aparecem.`;
+          : result.historyTrips < 2
+            ? "Histórico insuficiente: finalize mais compras para identificar itens recorrentes."
+            : `Nenhuma sugestão no momento. São necessárias pelo menos 2 compras do mesmo item nos últimos ${result.windowDays} dias; itens já na lista ou com reposição mais distante não aparecem.`;
       } catch (err) {
         if (version !== suggestionsVersion) return;
         suggestions = [];
         document.getElementById("suggestionsStatus").textContent = "";
         document.getElementById("suggestionsError").textContent = err.message;
       } finally {
-        if (version === suggestionsVersion) { suggestionsLoading = false; renderSuggestions(); }
+        if (version === suggestionsVersion) {
+          suggestionsLoading = false;
+          renderSuggestions();
+        }
       }
     }
 
@@ -1510,18 +2295,23 @@
       renderSuggestions();
       try {
         await requestJSON("/api/items", {
-          method: "POST", headers: { "Content-Type": "application/json" },
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ items: [{ name, quantity, unit }] }),
         });
         suggestions = [];
         showBanner("Item adicionado à lista.");
         await loadSuggestions();
-      } catch (err) { document.getElementById("suggestionsError").textContent = err.message; }
-      finally { suggestionAdding = false; renderSuggestions(); }
+      } catch (err) {
+        document.getElementById("suggestionsError").textContent = err.message;
+      } finally {
+        suggestionAdding = false;
+        renderSuggestions();
+      }
     }
 
     document.getElementById("tripsList").addEventListener("click", async (event) => {
-      const btn = event.target.closest("[data-del-trip]");
+      const btn = event.target && typeof event.target.closest === "function" ? event.target.closest("[data-del-trip]") : null;
       if (!btn) return;
       if (!confirm("Apagar esta compra do histórico?")) return;
       await requestJSON(`/api/trips/${btn.dataset.delTrip}`, { method: "DELETE" });
@@ -1535,7 +2325,7 @@
     });
 
     document.getElementById("suggestionsList").addEventListener("click", (event) => {
-      const button = event.target.closest("[data-suggestion]");
+      const button = event.target && typeof event.target.closest === "function" ? event.target.closest("[data-suggestion]") : null;
       if (button && !button.disabled) addSuggestion(Number(button.dataset.suggestion));
     });
     document.getElementById("refreshSuggestions").addEventListener("click", loadSuggestions);
@@ -1548,6 +2338,8 @@
         ["list", "history", "suggestions"].forEach((tab) => {
           document.getElementById(tab + "Tab").style.display = activeTab === tab ? "block" : "none";
         });
+        document.getElementById("thumbDock").style.display = activeTab === "list" ? "block" : "none";
+        document.getElementById("headerOverflowBtn").style.display = activeTab === "list" ? "none" : "grid";
         if (activeTab === "history") loadHistory();
         if (activeTab === "suggestions") loadSuggestions();
       });
@@ -1577,6 +2369,7 @@
       }
       const { user } = await res.json();
       document.getElementById("userLabel").textContent = user.name;
+      document.getElementById("overflowUserLabel").textContent = `Conectado como ${user.name}`;
       document.getElementById("appView").style.display = "block";
       connectSSE();
     }

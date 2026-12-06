@@ -235,3 +235,42 @@ test('single-item action shows request failure instead of silently succeeding', 
   await new Promise(resolve => setImmediate(resolve));
   assert.match(ui.element('itemActionError').textContent, /Tente novamente/);
 });
+
+test('checkout triage finishes trip then batch-postpones and batch-deletes missing items', async () => {
+  const ui = app(() => ({ state: { items: [], summary: { cartTotal: 0, checkedCount: 0, pendingCount: 0, budget: null, remainingBudget: null, unpricedCount: 0 } } }));
+  ui.run('render({items:[{id:1,name:"Arroz",quantity:1,unit:"kg",checked:0,postponed:0,added_by:"João"},{id:2,name:"Café",quantity:1,unit:"pct",checked:0,postponed:0,added_by:"Maria"},{id:3,name:"Leite",quantity:2,unit:"L",checked:1,postponed:0,unit_price:5,added_by:"João",checked_by:"João"}],summary:{cartTotal:10,checkedCount:1,pendingCount:2,postponedCount:0,budget:50,remainingBudget:40,unpricedCount:0}})');
+  ui.element('finishBtn').listeners.click();
+  ui.element('checkoutModal').listeners.click({
+    target: { closest: (selector) => selector === '[data-triage-item]' ? { dataset: { triageItem: '1', triageVal: 'postpone' } } : null },
+  });
+  ui.element('checkoutModal').listeners.click({
+    target: { closest: (selector) => selector === '[data-triage-item]' ? { dataset: { triageItem: '2', triageVal: 'delete' } } : null },
+  });
+  await ui.element('checkoutConfirmBtn').listeners.click();
+  const mutations = ui.calls.filter((c) => c.options?.method === 'POST');
+  assert.deepEqual(mutations.map((m) => m.url), ['/api/trips/finish', '/api/items/batch-postpone', '/api/items/batch-delete']);
+  assert.deepEqual(JSON.parse(mutations[1].options.body), { ids: [1], postponed: true });
+  assert.deepEqual(JSON.parse(mutations[2].options.body), { ids: [2] });
+});
+
+test('1-tap quick-check toggles pending item using suggested_price without modal', async () => {
+  const ui = app(() => ({ state: { items: [], summary: { cartTotal: 11, checkedCount: 1, pendingCount: 0, budget: null, remainingBudget: null, unpricedCount: 0 } } }));
+  ui.run('render({items:[{id:4,name:"Leite",quantity:2,unit:"L",checked:0,postponed:0,suggested_price:5.5,added_by:"Alexa"}],summary:{cartTotal:0,checkedCount:0,pendingCount:1,postponedCount:0,budget:null,remainingBudget:null,unpricedCount:0}})');
+  ui.element('listTab').listeners.click({
+    target: { closest: (selector) => selector === '[data-quick-check]' ? { dataset: { quickCheck: '4' } } : null },
+    stopPropagation() {},
+  });
+  await new Promise(resolve => setImmediate(resolve));
+  const patch = ui.calls.find((c) => c.url === '/api/items/4');
+  assert.ok(patch);
+  assert.equal(patch.options.method, 'PATCH');
+  assert.deepEqual(JSON.parse(patch.options.body), { checked: true, unit_price: 5.5, quantity: 2 });
+});
+
+test('dock renders clean cart total without X/Y counter and preserves unpriced warning', () => {
+  const ui = app();
+  ui.run('render({items:[{id:1,name:"Arroz",quantity:1,unit:"kg",checked:0,postponed:0,added_by:"João"},{id:2,name:"Detergente",quantity:1,unit:"un",checked:1,postponed:0,unit_price:null,added_by:"João"}],summary:{cartTotal:51.9,checkedCount:1,pendingCount:1,postponedCount:0,budget:300,remainingBudget:248.1,unpricedCount:1}})');
+  assert.equal(ui.element('cartTotal').textContent, 'R$ 51,90');
+  assert.doesNotMatch(ui.element('cartTotal').textContent, /\d+\/\d+/);
+  assert.match(ui.element('unpricedWarning').textContent, /1.*sem preço/);
+});
