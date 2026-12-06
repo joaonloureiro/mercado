@@ -152,6 +152,37 @@ export function addItems(listId, entries, actor = "Sistema") {
   return added;
 }
 
+export function addCartItem(listId, entry, actor = "Sistema") {
+  const name = String(entry.name || "").trim();
+  const quantity = Number(entry.quantity);
+  const unitPrice = entry.unit_price == null || entry.unit_price === "" ? null : Number(entry.unit_price);
+  if (!name || name.length > 200) throw new TypeError("Item name is required and must be at most 200 characters");
+  if (!Number.isFinite(quantity) || quantity <= 0 || quantity > 1e6) {
+    throw new TypeError("Quantity must be a finite number greater than zero");
+  }
+  if (unitPrice !== null && (!Number.isFinite(unitPrice) || unitPrice < 0 || unitPrice > 1e9)) {
+    throw new TypeError("Unit price must be null or a finite nonnegative number");
+  }
+  const unit = String(entry.unit || "un").trim() || "un";
+  const category = String(entry.category || "Geral").trim() || "Geral";
+  const nameNorm = normalizeName(name);
+  const insert = db.prepare(
+    `INSERT INTO items (list_id, name, name_norm, quantity, unit, category, checked, unit_price, added_by, checked_by)
+     VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?)`
+  );
+  const savePrice = db.prepare(
+    `INSERT INTO price_history (name_norm, last_price, unit, updated_at)
+     VALUES (?, ?, ?, datetime('now'))
+     ON CONFLICT(name_norm) DO UPDATE SET last_price = excluded.last_price, unit = excluded.unit, updated_at = datetime('now')`
+  );
+  const insertCartItem = db.transaction(() => {
+    const result = insert.run(listId, name, nameNorm, quantity, unit, category, unitPrice, actor, actor);
+    if (unitPrice !== null && unitPrice > 0) savePrice.run(nameNorm, unitPrice, unit);
+    return Number(result.lastInsertRowid);
+  });
+  return db.prepare("SELECT * FROM items WHERE id = ?").get(insertCartItem());
+}
+
 export function updateItem(id, patch, actor = "Sistema") {
   const existing = db.prepare("SELECT * FROM items WHERE id = ?").get(id);
   if (!existing) return null;

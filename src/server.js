@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import {
   getListState,
   addItems,
+  addCartItem,
   updateItem,
   deleteItem,
   deleteItemsBatch,
@@ -185,6 +186,20 @@ app.post("/api/items", requireAuth, (req, res) => {
     message: `${req.user.name} adicionou: ${names}`,
   });
   res.status(201).json({ added, state: getListState(1) });
+});
+
+app.post("/api/cart/items", requireAuth, (req, res) => {
+  let item;
+  try {
+    item = addCartItem(1, req.body || {}, req.user.name);
+  } catch {
+    return res.status(400).json({ error: "Informe um item, quantidade e preço válidos." });
+  }
+  const priceText = typeof item.unit_price === "number"
+    ? ` — R$ ${(item.unit_price * item.quantity).toFixed(2).replace(".", ",")}`
+    : "";
+  broadcast({ actor: req.user.name, type: "add", message: `${req.user.name} adicionou ${item.name} direto ao carrinho${priceText}` });
+  res.status(201).json({ item, state: getListState(1) });
 });
 
 app.patch("/api/items/:id", requireAuth, (req, res) => {

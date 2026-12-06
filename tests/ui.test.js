@@ -186,3 +186,52 @@ test('history renders delete trip button and toggles clearHistoryBtn', async () 
   assert.equal(ui.element('clearHistoryBtn').style.display, 'inline-flex');
   assert.match(ui.element('tripsList').innerHTML, /data-del-trip="7"/);
 });
+
+test('direct cart add submits name, price, and quantity to the dedicated endpoint', async () => {
+  const ui = app();
+  ui.element('addInput').value = 'Leite';
+  ui.element('directPrice').value = '5,50';
+  ui.element('directQty').value = '2';
+  await ui.element('addToCartBtn').listeners.click();
+  assert.equal(ui.calls.at(-1).url, '/api/cart/items');
+  assert.deepEqual(JSON.parse(ui.calls.at(-1).options.body), { name: 'Leite', unit_price: 5.5, quantity: 2 });
+});
+
+test('direct cart add rejects invalid prices and nonpositive quantities without mutating', async () => {
+  const ui = app();
+  ui.element('addInput').value = 'Leite';
+  ui.element('directPrice').value = 'abc';
+  await ui.element('addToCartBtn').listeners.click();
+  ui.element('directPrice').value = '';
+  ui.element('directQty').value = '-2';
+  await ui.element('addToCartBtn').listeners.click();
+  assert.equal(ui.calls.filter((call) => call.options?.method === 'POST').length, 0);
+  assert.match(ui.element('directCartError').textContent, /quantidade maior que zero/);
+  ui.element('directPrice').value = '1e2';
+  ui.element('directQty').value = '1';
+  await ui.element('addToCartBtn').listeners.click();
+  assert.equal(ui.calls.filter((call) => call.options?.method === 'POST').length, 0);
+  assert.match(ui.element('directCartError').textContent, /preço válido/);
+});
+
+test('declining single-item delete or postpone confirmation sends no mutation', async () => {
+  const ui = app();
+  ui.context.confirm = () => false;
+  const click = (attribute, id) => ui.element('listTab').listeners.click({
+    target: { closest: (selector) => selector === `[${attribute}]` ? { dataset: { [attribute.replace('data-', '')]: id } } : null },
+    stopPropagation() {},
+  });
+  await click('data-del', '7');
+  await click('data-postpone', '7');
+  assert.equal(ui.calls.filter(call => call.url.includes('/api/items/')).length, 0);
+});
+
+test('single-item action shows request failure instead of silently succeeding', async () => {
+  const ui = app(() => ({ httpStatus: 500 }));
+  const del = { dataset: { del: '7' } };
+  ui.element('listTab').listeners.click({
+    target: { closest: (selector) => selector === '[data-del]' ? del : null }, stopPropagation() {},
+  });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(ui.element('itemActionError').textContent, /Tente novamente/);
+});

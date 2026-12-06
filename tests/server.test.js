@@ -75,3 +75,34 @@ test("unsigned and malformed Alexa requests emit safe receipt and rejection diag
   assert.match(logs(), /ALEXA_JSON_INVALID/);
   assert.doesNotMatch(logs(), new RegExp(marker));
 });
+
+test("direct cart add creates a separate checked item without changing a pending duplicate", async t => {
+  const { base } = await startServer(t);
+  const pendingResponse = await fetch(base + "/api/items", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: "Leite" }),
+  });
+  const pending = (await pendingResponse.json()).added[0];
+  const cartResponse = await fetch(base + "/api/cart/items", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: "Leite", quantity: 2, unit_price: 5.5 }),
+  });
+  assert.equal(cartResponse.status, 201);
+  const { item } = await cartResponse.json();
+  assert.notEqual(item.id, pending.id);
+  assert.equal(item.checked, 1);
+  assert.equal(item.quantity, 2);
+  assert.equal(item.unit_price, 5.5);
+  const items = (await (await fetch(base + "/api/state")).json()).items;
+  assert.equal(items.find(row => row.id === pending.id).checked, 0);
+  assert.equal(items.find(row => row.id === pending.id).quantity, 1);
+  for (const entry of [
+    { name: "", quantity: 1, unit_price: 1 },
+    { name: "Leite", quantity: -1, unit_price: 1 },
+    { name: "Leite", quantity: 1, unit_price: "abc" },
+  ]) {
+    const response = await fetch(base + "/api/cart/items", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(entry),
+    });
+    assert.equal(response.status, 400);
+  }
+});

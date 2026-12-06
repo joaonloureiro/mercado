@@ -857,6 +857,13 @@
         <input id="addInput" type="text" placeholder="Adicionar item… ex: arroz, 2 leites, 3 kg batata" autocomplete="off" />
         <button class="btn" type="submit" aria-label="Adicionar item">+</button>
       </form>
+      <div class="section-actions" style="margin-top:-10px; margin-bottom:16px;">
+        <input id="directPrice" type="text" inputmode="decimal" placeholder="Preço (R$)" aria-label="Preço unitário" style="width:120px; padding:8px 10px; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--text);" />
+        <input id="directQty" type="text" inputmode="decimal" value="1" aria-label="Quantidade" style="width:72px; padding:8px 10px; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--text);" />
+        <button id="addToCartBtn" class="btn btn-secondary btn-sm" type="button">Adicionar direto ao carrinho</button>
+      </div>
+      <div id="directCartError" class="notice error" role="alert" aria-live="polite"></div>
+      <div id="itemActionError" class="notice error" role="alert" aria-live="polite"></div>
 
       <div class="section-title">
         <span>Faltando</span>
@@ -1236,6 +1243,7 @@
 
     document.getElementById("bulkPostponeBtn").addEventListener("click", async () => {
       if (!selectedIds.size) return;
+      if (!confirm(`Adiar ${selectedIds.size} item(ns) para a próxima compra?`)) return;
       const ids = [...selectedIds].map(Number);
       await requestJSON("/api/items/batch-postpone", {
         method: "POST",
@@ -1286,21 +1294,59 @@
       });
     });
 
+    document.getElementById("addToCartBtn").addEventListener("click", async () => {
+      const input = document.getElementById("addInput");
+      const error = document.getElementById("directCartError");
+      error.textContent = "";
+      const text = input.value.trim();
+      if (!text) { input.focus(); return; }
+      const priceText = document.getElementById("directPrice").value.trim();
+      const quantityText = document.getElementById("directQty").value.trim();
+      const decimalPattern = /^\d+(?:[.,]\d{1,2})?$/;
+      if (priceText && (!decimalPattern.test(priceText) || Number(priceText.replace(",", ".")) < 0)) {
+        error.textContent = "Informe um preço válido, usando até duas casas decimais.";
+        return;
+      }
+      if (!decimalPattern.test(quantityText) || Number(quantityText.replace(",", ".")) <= 0) {
+        error.textContent = "Informe uma quantidade maior que zero.";
+        return;
+      }
+      const unit_price = priceText ? Number(priceText.replace(",", ".")) : null;
+      const quantity = Number(quantityText.replace(",", "."));
+      try {
+        await requestJSON("/api/cart/items", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: text, unit_price, quantity }),
+        });
+        input.value = "";
+        document.getElementById("directPrice").value = "";
+        document.getElementById("directQty").value = "1";
+      } catch (err) { error.textContent = err.message; }
+    });
+
     document.getElementById("listTab").addEventListener("click", async (e) => {
       const del = e.target.closest("[data-del]");
       if (del) {
         e.stopPropagation();
-        await fetch(`/api/items/${del.dataset.del}`, { method: "DELETE" });
+        if (!confirm("Remover este item da lista?")) return;
+        const error = document.getElementById("itemActionError");
+        error.textContent = "";
+        try { await requestJSON(`/api/items/${del.dataset.del}`, { method: "DELETE" }); }
+        catch (err) { error.textContent = err.message; }
         return;
       }
       const postpone = e.target.closest("[data-postpone]");
       if (postpone) {
         e.stopPropagation();
-        await fetch(`/api/items/${postpone.dataset.postpone}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ postponed: true }),
-        });
+        if (!confirm("Deixar este item para a próxima compra?")) return;
+        const error = document.getElementById("itemActionError");
+        error.textContent = "";
+        try {
+          await requestJSON(`/api/items/${postpone.dataset.postpone}`, {
+            method: "PATCH", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ postponed: true }),
+          });
+        } catch (err) { error.textContent = err.message; }
         return;
       }
       const restore = e.target.closest("[data-restore]");

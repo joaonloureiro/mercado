@@ -58,6 +58,18 @@ test("budget remaining uses checked priced totals and exposes unpriced checked i
   assert.equal(summary.checkedCount, 3);
 });
 
+test("direct cart items are inserted separately from matching pending items", () => {
+  const pending = api.addItems(1, [{ name: "Leite", quantity: 3 }])[0];
+  const cart = api.addCartItem(1, { name: "Leite", quantity: 2, unit_price: 5.5 }, "João");
+  assert.notEqual(cart.id, pending.id);
+  assert.equal(cart.checked, 1);
+  assert.equal(cart.quantity, 2);
+  assert.equal(cart.unit_price, 5.5);
+  const unchangedPending = api.getListState().items.find(item => item.id === pending.id);
+  assert.equal(unchangedPending.checked, 0);
+  assert.equal(unchangedPending.quantity, 3);
+});
+
 test("finishing resets budget with the snapshot and checked items in one transaction", () => {
   const [checked, pending] = api.addItems(1, [{ name: "Café", quantity: 2 }, { name: "Arroz" }]);
   api.updateItem(checked.id, { checked: true, unit_price: 10 });
